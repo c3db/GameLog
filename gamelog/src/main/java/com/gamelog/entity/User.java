@@ -2,6 +2,8 @@ package com.gamelog.entity;
 
 import jakarta.persistence.*;
 
+import java.util.Set;
+
 @Entity
 @Table(name = "users")
 public class User {
@@ -14,14 +16,23 @@ public class User {
     private String email;
     @Column(name = "password")
     private String password;
+    @Column(name = "is_admin")
+    private Boolean isAdmin;
+    @OneToMany(mappedBy = "id")
+    private Set<Rating> ratings;
+    @OneToMany(mappedBy = "id")
+    private Set<Review> reviews;
+    @OneToOne
+    private Diary diary;
 
     public User() {
     }
 
-    public User(String username, String email, String password) {
+    public User(String username, String email, String password, Boolean isAdmin) {
         this.username = username;
         this.email = email;
         this.password = password;
+        this.isAdmin = isAdmin;
     }
 
     public Long getId() {
@@ -54,5 +65,13 @@ public class User {
 
     public void setPassword(String password) {
         this.password = password;
+    }
+
+    public Boolean getAdmin() {
+        return isAdmin;
+    }
+
+    public void setAdmin(Boolean admin) {
+        isAdmin = admin;
     }
 }
