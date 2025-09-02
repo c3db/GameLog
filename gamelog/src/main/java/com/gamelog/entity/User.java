@@ -12,12 +12,10 @@ public class User {
     private Long id;
     @Column(name = "username")
     private String username;
-    @Column(name = "email")
-    private String email;
     @Column(name = "password")
     private String password;
-    @Column(name = "is_admin")
-    private Boolean isAdmin;
+    @ManyToMany(fetch = FetchType.EAGER)
+    private Set<Role> roles;
     @OneToMany(mappedBy = "id")
     private Set<Rating> ratings;
     @OneToMany(mappedBy = "id")
@@ -28,11 +26,14 @@ public class User {
     public User() {
     }
 
-    public User(String username, String email, String password, Boolean isAdmin) {
+    public User(Long id, String username, String password, Set<Role> roles, Set<Rating> ratings, Set<Review> reviews, Diary diary) {
+        this.id = id;
         this.username = username;
-        this.email = email;
         this.password = password;
-        this.isAdmin = isAdmin;
+        this.roles = roles;
+        this.ratings = ratings;
+        this.reviews = reviews;
+        this.diary = diary;
     }
 
     public Long getId() {
@@ -51,14 +52,6 @@ public class User {
         this.username = username;
     }
 
-    public String getEmail() {
-        return email;
-    }
-
-    public void setEmail(String email) {
-        this.email = email;
-    }
-
     public String getPassword() {
         return password;
     }
@@ -67,11 +60,35 @@ public class User {
         this.password = password;
     }
 
-    public Boolean getAdmin() {
-        return isAdmin;
+    public Set<Role> getRoles() {
+        return roles;
     }
 
-    public void setAdmin(Boolean admin) {
-        isAdmin = admin;
+    public void setRoles(Set<Role> roles) {
+        this.roles = roles;
+    }
+
+    public Set<Rating> getRatings() {
+        return ratings;
+    }
+
+    public void setRatings(Set<Rating> ratings) {
+        this.ratings = ratings;
+    }
+
+    public Set<Review> getReviews() {
+        return reviews;
+    }
+
+    public void setReviews(Set<Review> reviews) {
+        this.reviews = reviews;
+    }
+
+    public Diary getDiary() {
+        return diary;
+    }
+
+    public void setDiary(Diary diary) {
+        this.diary = diary;
     }
 }
