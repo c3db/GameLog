@@ -39,7 +39,7 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/auth/**").permitAll()
                         .requestMatchers("/api/**").authenticated()
-                        .requestMatchers("/admin/**").hasRole("ADMIN").anyRequest().authenticated())
+                        .requestMatchers("/admin/**").hasAuthority("ADMIN").anyRequest().authenticated())
                 .userDetailsService(userDetail)
                 .exceptionHandling(exceptionHandling -> exceptionHandling
                         .authenticationEntryPoint(((request, response, authException) ->
