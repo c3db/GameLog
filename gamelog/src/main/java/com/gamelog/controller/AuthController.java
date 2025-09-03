@@ -1,8 +1,11 @@
 package com.gamelog.controller;
 
+import com.gamelog.entity.Diary;
+import com.gamelog.entity.Role;
 import com.gamelog.entity.User;
 import com.gamelog.exception.IncorrectUsernameOrPassword;
 import com.gamelog.exception.UsernameAlreadyExists;
+import com.gamelog.model.LoginRegisterData;
 import com.gamelog.repository.UserRepository;
 import com.gamelog.security.JWTUtil;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -34,13 +37,13 @@ public class AuthController {
     private PasswordEncoder passwordEncoder;
 
     @PostMapping("/register")
-    public ResponseEntity<String> register(@RequestBody User user){
-        if(userRepository.findByUsername(user.getUsername()).isPresent()){
+    public ResponseEntity<String> register(@RequestBody LoginRegisterData registerData){
+        if(userRepository.findByUsername(registerData.getUsername()).isPresent()){
             throw new UsernameAlreadyExists();
         }
 
-        String encodedPassword = passwordEncoder.encode(user.getPassword());
-        user.setPassword(encodedPassword);
+        User user = initiateUser(registerData);
+
         user = userRepository.save(user);
 
         return ResponseEntity.ok("Account created.");
@@ -58,5 +61,23 @@ public class AuthController {
         }
         String token = jwtUtil.generateToken(loginUser.getUsername());
         return ResponseEntity.ok(Collections.singletonMap("jwt-token", token));
+    }
+
+    private User initiateUser(LoginRegisterData registerData){
+        User user = new User();
+        user.setUsername(registerData.getUsername());
+        String encodedPassword = passwordEncoder.encode(registerData.getPassword());
+        user.setPassword(encodedPassword);
+
+        if(userRepository.count() == 0){
+            user.addRoleToUser(new Role("ADMIN"));
+        }
+        else {
+            user.addRoleToUser(new Role("USER"));
+        }
+
+        user.setDiary(new Diary());
+
+        return user;
     }
 }

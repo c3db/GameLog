@@ -16,8 +16,7 @@ public class Role {
     public Role() {
     }
 
-    public Role(Long id, String roleName, Set<User> users) {
-        this.id = id;
+    public Role(String roleName) {
         this.roleName = roleName;
     }
 

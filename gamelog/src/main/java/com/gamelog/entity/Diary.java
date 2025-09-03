@@ -2,6 +2,7 @@ package com.gamelog.entity;
 
 import jakarta.persistence.*;
 
+import java.util.HashSet;
 import java.util.Set;
 
 @Entity
@@ -12,15 +13,12 @@ public class Diary {
     private Long id;
     @ElementCollection
     @Column(name = "game_id")
-    private Set<String> games;
-    @OneToOne(mappedBy = "diary")
-    private User user;
+    private Set<String> games = new HashSet<>();
 
     public Diary() {
     }
 
-    public Diary(User user, Set<String> games) {
-        this.user = user;
+    public Diary(Set<String> games) {
         this.games = games;
     }
 
@@ -38,13 +36,5 @@ public class Diary {
 
     public void setGames(Set<String> games) {
         this.games = games;
-    }
-
-    public User getUser() {
-        return user;
-    }
-
-    public void setUser(User user) {
-        this.user = user;
     }
 }

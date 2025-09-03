@@ -1,8 +1,11 @@
 package com.gamelog.entity;
 
+import jakarta.annotation.Nonnull;
 import jakarta.persistence.*;
 
+import java.util.HashSet;
 import java.util.Set;
+import java.util.Vector;
 
 @Entity
 @Table(name = "users")
@@ -14,13 +17,13 @@ public class User {
     private String username;
     @Column(name = "password")
     private String password;
-    @ManyToMany(fetch = FetchType.EAGER)
-    private Set<Role> roles;
+    @ManyToMany(fetch = FetchType.EAGER, cascade = CascadeType.ALL)
+    private Set<Role> roles = new HashSet<>();
     @OneToMany(mappedBy = "id")
-    private Set<Rating> ratings;
+    private Set<Rating> ratings = new HashSet<>();
     @OneToMany(mappedBy = "id")
-    private Set<Review> reviews;
-    @OneToOne
+    private Set<Review> reviews = new HashSet<>();
+    @OneToOne(cascade = CascadeType.ALL)
     private Diary diary;
 
     public User() {
@@ -34,6 +37,10 @@ public class User {
         this.ratings = ratings;
         this.reviews = reviews;
         this.diary = diary;
+    }
+
+    public void addRoleToUser(Role role){
+        roles.add(role);
     }
 
     public Long getId() {
