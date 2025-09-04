@@ -1,5 +1,6 @@
 package com.gamelog.entity;
 
+import com.gamelog.exception.InvalidRating;
 import jakarta.persistence.*;
 import org.springframework.beans.factory.annotation.Value;
 
@@ -9,22 +10,19 @@ public class Rating {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
-    @ManyToOne
     @JoinColumn(name = "user_id", nullable = false)
-    private User user;
+    private Long userId;
     @Column(name = "game_id")
-    private Long game_id;
+    private Long gameId;
     @Column(name = "rating")
     private Integer rating;
-    @Value("${ratingMaxValue}")
-    private static int maxRating;
 
     public Rating() {
     }
 
-    public Rating(User user, Long game_id, int rating) {
-        this.user = user;
-        this.game_id = game_id;
+    public Rating(Long userId, Long gameId, int rating) {
+        this.userId = userId;
+        this.gameId = gameId;
         this.setRating(rating);
     }
 
@@ -36,30 +34,29 @@ public class Rating {
         this.id = id;
     }
 
-    public User getUser() {
-        return user;
+    public Long getUserId() {
+        return userId;
     }
 
-    public void setUser(User user) {
-        this.user = user;
+    public void setUserId(Long user) {
+        this.userId = user;
     }
 
-    public Long getGame_id() {
-        return game_id;
+    public Long getGameId() {
+        return gameId;
     }
 
-    public void setGame_id(Long game_id) {
-        this.game_id = game_id;
+    public void setGameId(Long gameId) {
+        this.gameId = gameId;
     }
 
     public int getRating() {
         return rating;
     }
 
-    public void setRating(int rating) {
-        if (rating < 0 || rating > maxRating) {
-            this.rating = null;
-            return;
+    public void setRating(Integer rating) {
+        if ((rating < 0) || (rating > 5)) {
+            throw new InvalidRating();
         }
         this.rating = rating;
     }
