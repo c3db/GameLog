@@ -1,4 +1,4 @@
-package com.gamelog.model;
+package com.gamelog.dto;
 
 public class LoginRegisterData {
     private String username;

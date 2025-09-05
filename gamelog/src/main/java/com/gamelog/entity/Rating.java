@@ -2,7 +2,6 @@ package com.gamelog.entity;
 
 import com.gamelog.exception.InvalidRating;
 import jakarta.persistence.*;
-import org.springframework.beans.factory.annotation.Value;
 
 @Entity
 @Table(name = "ratings")
@@ -10,8 +9,9 @@ public class Rating {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+    @ManyToOne
     @JoinColumn(name = "user_id", nullable = false)
-    private Long userId;
+    private User user;
     @Column(name = "game_id")
     private Long gameId;
     @Column(name = "rating")
@@ -20,8 +20,8 @@ public class Rating {
     public Rating() {
     }
 
-    public Rating(Long userId, Long gameId, int rating) {
-        this.userId = userId;
+    public Rating(User user, Long gameId, int rating) {
+        this.user = user;
         this.gameId = gameId;
         this.setRating(rating);
     }
@@ -34,12 +34,12 @@ public class Rating {
         this.id = id;
     }
 
-    public Long getUserId() {
-        return userId;
+    public User getUser() {
+        return user;
     }
 
-    public void setUserId(Long user) {
-        this.userId = user;
+    public void setUser(User user) {
+        this.user = user;
     }
 
     public Long getGameId() {

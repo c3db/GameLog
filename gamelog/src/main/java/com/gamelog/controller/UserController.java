@@ -2,7 +2,7 @@ package com.gamelog.controller;
 
 import com.gamelog.entity.User;
 import com.gamelog.exception.UserNotFound;
-import com.gamelog.model.UserInfo;
+import com.gamelog.dto.UserInfoDTO;
 import com.gamelog.repository.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -17,11 +17,11 @@ public class UserController {
     private UserRepository userRepository;
 
     @GetMapping("/getUserInfo")
-    public UserInfo getUserDetails(@RequestParam String username){
+    public UserInfoDTO getUserDetails(@RequestParam String username){
         if(userRepository.findByUsername(username).isPresent()){
             User user = userRepository.findByUsername(username).get();
 
-            return new UserInfo(user);
+            return new UserInfoDTO(user);
         }
 
         throw new UserNotFound();

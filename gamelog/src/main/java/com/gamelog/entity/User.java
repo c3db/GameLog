@@ -1,11 +1,9 @@
 package com.gamelog.entity;
 
-import jakarta.annotation.Nonnull;
 import jakarta.persistence.*;
 
 import java.util.HashSet;
 import java.util.Set;
-import java.util.Vector;
 
 @Entity
 @Table(name = "users")

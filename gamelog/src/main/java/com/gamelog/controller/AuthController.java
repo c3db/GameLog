@@ -5,7 +5,7 @@ import com.gamelog.entity.Role;
 import com.gamelog.entity.User;
 import com.gamelog.exception.IncorrectUsernameOrPassword;
 import com.gamelog.exception.UsernameAlreadyExists;
-import com.gamelog.model.LoginRegisterData;
+import com.gamelog.dto.LoginRegisterData;
 import com.gamelog.repository.UserRepository;
 import com.gamelog.security.JWTUtil;
 import org.springframework.beans.factory.annotation.Autowired;

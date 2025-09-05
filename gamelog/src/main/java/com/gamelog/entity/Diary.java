@@ -11,15 +11,10 @@ public class Diary {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
-    @ElementCollection
-    @Column(name = "game_id")
-    private Set<String> games = new HashSet<>();
+    @OneToMany(mappedBy = "id")
+    private Set<DiaryEntry> diaryEntries = new HashSet<>();
 
     public Diary() {
-    }
-
-    public Diary(Set<String> games) {
-        this.games = games;
     }
 
     public Long getId() {
@@ -30,11 +25,11 @@ public class Diary {
         this.id = id;
     }
 
-    public Set<String> getGames() {
-        return games;
+    public Set<DiaryEntry> getDiaryEntries() {
+        return diaryEntries;
     }
 
-    public void setGames(Set<String> games) {
-        this.games = games;
+    public void setDiaryEntries(Set<DiaryEntry> diaryEntries) {
+        this.diaryEntries = diaryEntries;
     }
 }

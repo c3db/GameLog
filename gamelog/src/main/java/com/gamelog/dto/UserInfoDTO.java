@@ -1,11 +1,10 @@
-package com.gamelog.model;
+package com.gamelog.dto;
 
 import com.gamelog.entity.*;
-import jakarta.persistence.*;
 
 import java.util.Set;
 
-public class UserInfo {
+public class UserInfoDTO {
     private Long id;
     private String username;
     private Set<Role> roles;
@@ -13,7 +12,7 @@ public class UserInfo {
     private Set<Review> reviews;
     private Diary diary;
 
-    public UserInfo(User user) {
+    public UserInfoDTO(User user) {
         this.id = user.getId();
         this.username = user.getUsername();
         this.roles = user.getRoles();

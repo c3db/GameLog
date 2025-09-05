@@ -1,9 +1,10 @@
 package com.gamelog.controller;
 
+import com.gamelog.dto.RatingDTO;
 import com.gamelog.entity.Rating;
 import com.gamelog.entity.User;
 import com.gamelog.exception.UserNotFound;
-import com.gamelog.model.RatingForm;
+import com.gamelog.dto.RatingForm;
 import com.gamelog.repository.RatingRepository;
 import com.gamelog.repository.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -12,6 +13,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("/api")
@@ -39,14 +41,14 @@ public class RatingController {
             ratingRepository.save(rating);
         }
         else{
-            ratingRepository.save(new Rating(user.getId(), ratingForm.getGameId(), ratingForm.getRating()));
+            ratingRepository.save(new Rating(user, ratingForm.getGameId(), ratingForm.getRating()));
         }
 
         return "Rating created";
     }
 
     @GetMapping("/getRatingsForUser")
-    public List<Rating> getRatingForUser(@RequestParam String username){
+    public List<RatingDTO> getRatingForUser(@RequestParam String username){
         Optional<User> userOptional = userRepository.findByUsername(username);
         if(userOptional.isEmpty()){
             throw new UserNotFound();
@@ -54,23 +56,24 @@ public class RatingController {
 
 
         User user = userOptional.get();
-        Optional<List<Rating>> list = ratingRepository.findByUserId(user.getId());
+        List<RatingDTO> list = ratingRepository.findByUserId(user.getId()).get().stream().map(RatingDTO::new).collect(Collectors.toList());
 
-        return list.get();
+        return list;
     }
 
     @GetMapping("/getRatingForUserAndGame")
-    public Rating getRatingForUserAndGame(@RequestParam(name = "username") String username,@RequestParam Long gameId){
+    public RatingDTO getRatingForUserAndGame(@RequestParam(name = "username") String username,@RequestParam Long gameId) {
         System.out.println(username);
         System.out.println(gameId);
         Optional<User> userOptional = userRepository.findByUsername(username);
-        if(userOptional.isEmpty()){
+        if (userOptional.isEmpty()) {
             throw new UserNotFound();
         }
 
         User user = userOptional.get();
-        Optional<Rating> list = ratingRepository.findByUserIdAndGameId(user.getId(), gameId);
+        Optional<Rating> ratingOptional = ratingRepository.findByUserIdAndGameId(user.getId(), gameId);
 
-        return list.get();
+        return ratingOptional.map(RatingDTO::new).orElse(null);
+
     }
 }
