@@ -13,7 +13,7 @@ public class RoleController {
     @Autowired
     private RoleRepository roleRepository;
 
-    @PostMapping("/admin/createRole")
+    @PostMapping("/admin/roles")
     public ResponseEntity<String> createRole(@RequestBody String roleName){
         roleRepository.save(new Role(roleName));
         return ResponseEntity.ok("Role created");

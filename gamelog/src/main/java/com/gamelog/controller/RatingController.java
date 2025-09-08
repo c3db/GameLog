@@ -11,6 +11,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
@@ -24,7 +25,7 @@ public class RatingController {
     @Autowired
     private UserRepository userRepository;
 
-    @PostMapping("/setRating")
+    @PostMapping("/ratings")
     public String createRating(@RequestBody RatingForm ratingForm){
         String username = SecurityContextHolder.getContext().getAuthentication().getPrincipal().toString();
 
@@ -47,8 +48,16 @@ public class RatingController {
         return "Rating created";
     }
 
-    @GetMapping("/getRatingsForUser")
-    public List<RatingDTO> getRatingForUser(@RequestParam String username){
+    @GetMapping("/ratings")
+    public List<RatingDTO> getRatings(@RequestParam(name = "username") String username,@RequestParam(required = false) Long gameId){
+        if(gameId == null){
+            return getRatingsForUser(username);
+        }
+        else
+            return Collections.singletonList(getRatingForUserAndGame(username, gameId));
+    }
+
+    private List<RatingDTO> getRatingsForUser(String username){
         Optional<User> userOptional = userRepository.findByUsername(username);
         if(userOptional.isEmpty()){
             throw new UserNotFound();
@@ -56,15 +65,11 @@ public class RatingController {
 
 
         User user = userOptional.get();
-        List<RatingDTO> list = ratingRepository.findByUserId(user.getId()).get().stream().map(RatingDTO::new).collect(Collectors.toList());
 
-        return list;
+        return ratingRepository.findByUserId(user.getId()).get().stream().map(RatingDTO::new).collect(Collectors.toList());
     }
 
-    @GetMapping("/getRatingForUserAndGame")
-    public RatingDTO getRatingForUserAndGame(@RequestParam(name = "username") String username,@RequestParam Long gameId) {
-        System.out.println(username);
-        System.out.println(gameId);
+    private RatingDTO getRatingForUserAndGame(String username, Long gameId) {
         Optional<User> userOptional = userRepository.findByUsername(username);
         if (userOptional.isEmpty()) {
             throw new UserNotFound();
@@ -74,6 +79,5 @@ public class RatingController {
         Optional<Rating> ratingOptional = ratingRepository.findByUserIdAndGameId(user.getId(), gameId);
 
         return ratingOptional.map(RatingDTO::new).orElse(null);
-
     }
 }
