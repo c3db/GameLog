@@ -29,7 +29,7 @@ public class SecurityConfig {
     private JWTFilter filter;
 
     @Autowired
-    private UserDetail userDetail;
+    private CustomUserDetailsService customUserDetailsService;
 
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception{
@@ -40,7 +40,7 @@ public class SecurityConfig {
                         .requestMatchers("/auth/**").permitAll()
                         .requestMatchers("/api/**").authenticated()
                         .requestMatchers("/admin/**").hasAuthority("ADMIN").anyRequest().authenticated())
-                .userDetailsService(userDetail)
+                .userDetailsService(customUserDetailsService)
                 .exceptionHandling(exceptionHandling -> exceptionHandling
                         .authenticationEntryPoint(((request, response, authException) ->
                                 response.sendError(HttpServletResponse.SC_UNAUTHORIZED, "Unauthorized"))))
@@ -59,7 +59,7 @@ public class SecurityConfig {
     public AuthenticationManager authenticationManagerBean(HttpSecurity http) throws Exception {
         AuthenticationManagerBuilder authenticationManagerBuilder = http.getSharedObject(AuthenticationManagerBuilder.class);
         authenticationManagerBuilder
-                .userDetailsService(userDetail)
+                .userDetailsService(customUserDetailsService)
                 .passwordEncoder(passwordEncoder());
 
         return authenticationManagerBuilder.build();

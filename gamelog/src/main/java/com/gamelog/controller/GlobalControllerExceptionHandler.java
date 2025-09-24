@@ -1,9 +1,7 @@
 package com.gamelog.controller;
 
-import com.gamelog.exception.IncorrectUsernameOrPassword;
-import com.gamelog.exception.InvalidRating;
-import com.gamelog.exception.UserNotFound;
-import com.gamelog.exception.UsernameAlreadyExists;
+import com.gamelog.entity.Review;
+import com.gamelog.exception.*;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ControllerAdvice;
@@ -36,5 +34,11 @@ public class GlobalControllerExceptionHandler {
     public ResponseEntity<Map<String, Object>> handleInvalidRating(InvalidRating ex){
         Map<String, Object> response = Collections.singletonMap("error", ex.getMessage());
         return ResponseEntity.status(HttpStatus.UNPROCESSABLE_ENTITY).body(response);
+    }
+
+    @ExceptionHandler(ReviewsNotFound.class)
+    public ResponseEntity<Map<String, Object>> handleReviewsNotFound(ReviewsNotFound ex){
+        Map<String, Object> response = Collections.singletonMap("error", ex.getMessage());
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(response);
     }
 }

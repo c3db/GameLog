@@ -63,7 +63,6 @@ public class RatingController {
             throw new UserNotFound();
         }
 
-
         User user = userOptional.get();
 
         return ratingRepository.findByUserId(user.getId()).get().stream().map(RatingDTO::new).collect(Collectors.toList());

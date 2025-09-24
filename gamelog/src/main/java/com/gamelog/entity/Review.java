@@ -1,5 +1,6 @@
 package com.gamelog.entity;
 
+import com.gamelog.dto.ReviewForm;
 import jakarta.persistence.*;
 
 @Entity
@@ -23,6 +24,12 @@ public class Review {
         this.user = user;
         this.gameId = gameId;
         this.review = review;
+    }
+
+    public Review(ReviewForm reviewDTO, User user) {
+        this.user = user;
+        this.gameId = reviewDTO.getGameId();
+        this.review = reviewDTO.getReview();
     }
 
     public Long getId() {
@@ -55,5 +62,15 @@ public class Review {
 
     public void setReview(String review) {
         this.review = review;
+    }
+
+    @Override
+    public String toString() {
+        return "Review{" +
+                "id=" + id +
+                ", user=" + user +
+                ", gameId=" + gameId +
+                ", review='" + review + '\'' +
+                '}';
     }
 }

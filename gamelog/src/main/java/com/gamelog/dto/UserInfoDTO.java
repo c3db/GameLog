@@ -8,16 +8,12 @@ public class UserInfoDTO {
     private Long id;
     private String username;
     private Set<Role> roles;
-    private Set<Rating> ratings;
-    private Set<Review> reviews;
     private Diary diary;
 
     public UserInfoDTO(User user) {
         this.id = user.getId();
         this.username = user.getUsername();
         this.roles = user.getRoles();
-        this.ratings = user.getRatings();
-        this.reviews = user.getReviews();
         this.diary = user.getDiary();
     }
 
@@ -43,22 +39,6 @@ public class UserInfoDTO {
 
     public void setRoles(Set<Role> roles) {
         this.roles = roles;
-    }
-
-    public Set<Rating> getRatings() {
-        return ratings;
-    }
-
-    public void setRatings(Set<Rating> ratings) {
-        this.ratings = ratings;
-    }
-
-    public Set<Review> getReviews() {
-        return reviews;
-    }
-
-    public void setReviews(Set<Review> reviews) {
-        this.reviews = reviews;
     }
 
     public Diary getDiary() {
