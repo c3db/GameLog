@@ -1,11 +1,13 @@
 package com.gamelog.controller;
 
 import com.gamelog.entity.User;
-import com.gamelog.exception.UserNotFound;
 import com.gamelog.dto.UserInfoDTO;
+import com.gamelog.exception.GenericNotFoundException;
 import com.gamelog.repository.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.Optional;
 
 @RestController
 @RequestMapping("/api")
@@ -21,6 +23,16 @@ public class UserController {
             return new UserInfoDTO(user);
         }
 
-        throw new UserNotFound();
+        throw new GenericNotFoundException("User not found.");
+    }
+
+    @GetMapping("/users/{userId}")
+    public UserInfoDTO getUser(@PathVariable Long userId){
+        Optional<User> userOptional = userRepository.findById(userId);
+        if(userOptional.isEmpty()){
+            throw new GenericNotFoundException("User not found.");
+        }
+
+        return new UserInfoDTO(userOptional.get());
     }
 }

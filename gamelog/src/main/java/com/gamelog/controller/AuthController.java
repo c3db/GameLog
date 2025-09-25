@@ -16,7 +16,9 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.util.UriComponentsBuilder;
 
+import java.net.URI;
 import java.util.Collections;
 import java.util.Map;
 import java.util.Optional;
@@ -46,7 +48,9 @@ public class AuthController {
 
         user = userRepository.save(user);
 
-        return ResponseEntity.ok("Account created.");
+        URI location = UriComponentsBuilder.fromUriString("/api/reviews/{reviewId}").build(user.getId());
+
+        return ResponseEntity.created(location).build();
     }
 
     @PostMapping("/login")

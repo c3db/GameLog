@@ -3,14 +3,17 @@ package com.gamelog.controller;
 import com.gamelog.dto.RatingDTO;
 import com.gamelog.entity.Rating;
 import com.gamelog.entity.User;
-import com.gamelog.exception.UserNotFound;
 import com.gamelog.dto.RatingForm;
+import com.gamelog.exception.GenericNotFoundException;
 import com.gamelog.repository.RatingRepository;
 import com.gamelog.repository.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.util.UriComponentsBuilder;
 
+import java.net.URI;
 import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
@@ -26,26 +29,29 @@ public class RatingController {
     private UserRepository userRepository;
 
     @PostMapping("/ratings")
-    public String createRating(@RequestBody RatingForm ratingForm){
+    public ResponseEntity<?> createRating(@RequestBody RatingForm ratingForm){
         String username = SecurityContextHolder.getContext().getAuthentication().getPrincipal().toString();
 
         Optional<User> userOptional = userRepository.findByUsername(username);
         if(userOptional.isEmpty()){
-            throw new UserNotFound();
+            throw new GenericNotFoundException("User not found.");
         }
 
         User user = userOptional.get();
+        Rating rating;
 
         if(ratingRepository.findByUserIdAndGameId(user.getId(), ratingForm.getGameId()).isPresent()){
-            Rating rating = ratingRepository.findByUserIdAndGameId(user.getId(), ratingForm.getGameId()).get();
+            rating = ratingRepository.findByUserIdAndGameId(user.getId(), ratingForm.getGameId()).get();
             rating.setRating(ratingForm.getRating());
             ratingRepository.save(rating);
         }
         else{
-            ratingRepository.save(new Rating(user, ratingForm.getGameId(), ratingForm.getRating()));
+            rating = ratingRepository.save(new Rating(user, ratingForm.getGameId(), ratingForm.getRating()));
         }
 
-        return "Rating created";
+        URI location = UriComponentsBuilder.fromUriString("/api/ratings/{ratingId}").build(rating.getId());
+
+        return ResponseEntity.created(location).build();
     }
 
     @GetMapping("/ratings")
@@ -60,7 +66,7 @@ public class RatingController {
     private List<RatingDTO> getRatingsForUser(String username){
         Optional<User> userOptional = userRepository.findByUsername(username);
         if(userOptional.isEmpty()){
-            throw new UserNotFound();
+            throw new GenericNotFoundException("User not found.");
         }
 
         User user = userOptional.get();
@@ -71,7 +77,7 @@ public class RatingController {
     private RatingDTO getRatingForUserAndGame(String username, Long gameId) {
         Optional<User> userOptional = userRepository.findByUsername(username);
         if (userOptional.isEmpty()) {
-            throw new UserNotFound();
+            throw new GenericNotFoundException("User not found.");
         }
 
         User user = userOptional.get();

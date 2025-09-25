@@ -24,20 +24,14 @@ public class GlobalControllerExceptionHandler {
         return ResponseEntity.status(HttpStatus.CONFLICT).body(response);
     }
 
-    @ExceptionHandler(UserNotFound.class)
-    public ResponseEntity<Map<String, Object>> handleUserNotFound(UserNotFound ex){
-        Map<String, Object> response = Collections.singletonMap("error", ex.getMessage());
-        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(response);
-    }
-
     @ExceptionHandler(InvalidRating.class)
     public ResponseEntity<Map<String, Object>> handleInvalidRating(InvalidRating ex){
         Map<String, Object> response = Collections.singletonMap("error", ex.getMessage());
         return ResponseEntity.status(HttpStatus.UNPROCESSABLE_ENTITY).body(response);
     }
 
-    @ExceptionHandler(ReviewsNotFound.class)
-    public ResponseEntity<Map<String, Object>> handleReviewsNotFound(ReviewsNotFound ex){
+    @ExceptionHandler(GenericNotFoundException.class)
+    public ResponseEntity<Map<String, Object>> handleGenericNotFound(GenericNotFoundException ex){
         Map<String, Object> response = Collections.singletonMap("error", ex.getMessage());
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body(response);
     }

@@ -12,9 +12,9 @@ public class Review {
     @ManyToOne
     @JoinColumn(name = "user_id", nullable = false)
     private User user;
-    @Column(name = "game_id")
+    @Column(name = "game_id", nullable = false)
     private Long gameId;
-    @Column(name = "review")
+    @Column(name = "review", nullable = false)
     private String review;
 
     public Review() {
@@ -62,15 +62,5 @@ public class Review {
 
     public void setReview(String review) {
         this.review = review;
-    }
-
-    @Override
-    public String toString() {
-        return "Review{" +
-                "id=" + id +
-                ", user=" + user +
-                ", gameId=" + gameId +
-                ", review='" + review + '\'' +
-                '}';
     }
 }
