@@ -7,15 +7,20 @@ import com.gamelog.dto.RatingForm;
 import com.gamelog.exception.GenericNotFoundException;
 import com.gamelog.repository.RatingRepository;
 import com.gamelog.repository.UserRepository;
+import org.apache.coyote.Response;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.lang.NonNull;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.util.UriComponentsBuilder;
 
+import javax.net.ssl.HttpsURLConnection;
 import java.net.URI;
 import java.util.Collections;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
@@ -61,6 +66,48 @@ public class RatingController {
         }
         else
             return Collections.singletonList(getRatingForUserAndGame(username, gameId));
+    }
+
+    @GetMapping("/ratings/{ratingId}")
+    public RatingDTO getRating(@PathVariable @NonNull Long ratingId){
+        Optional<Rating> ratingOptional = ratingRepository.findById(ratingId);
+        if(ratingOptional.isEmpty()){
+            throw new GenericNotFoundException("Rating not found for id: " + ratingId);
+        }
+
+        Rating rating = ratingOptional.get();
+        return new RatingDTO(rating);
+    }
+
+    @PatchMapping("/ratings/{ratingId}")
+    public ResponseEntity<?> updateRating(@PathVariable @NonNull Long ratingId, @RequestBody RatingForm ratingForm){
+        Optional<Rating> ratingOptional = ratingRepository.findById(ratingId);
+        if(ratingOptional.isEmpty()){
+            throw new GenericNotFoundException("Rating not found for id: " + ratingId);
+        }
+        Rating rating = ratingOptional.get();
+        if(!Objects.equals(SecurityContextHolder.getContext().getAuthentication().getName(), rating.getUser().getUsername())){
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
+        }
+
+        rating.setRating(ratingForm.getRating());
+        ratingRepository.save(rating);
+        URI location = UriComponentsBuilder.fromPath("/api/ratings/{ratingId}").build(rating.getId());
+        return ResponseEntity.status(HttpStatus.NO_CONTENT).header("Location", String.valueOf(location)).build();
+    }
+
+    @DeleteMapping("/ratings/{ratingId}")
+    public ResponseEntity<?> deleteRating(@PathVariable @NonNull Long ratingId){
+        Optional<Rating> ratingOptional = ratingRepository.findById(ratingId);
+        if(ratingOptional.isEmpty()){
+            throw new GenericNotFoundException("Rating not found for id: " + ratingId);
+        }
+        Rating rating = ratingOptional.get();
+        if(!Objects.equals(SecurityContextHolder.getContext().getAuthentication().getName(), rating.getUser().getUsername())){
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
+        }
+        ratingRepository.delete(rating);
+        return ResponseEntity.status(HttpStatus.NO_CONTENT).build();
     }
 
     private List<RatingDTO> getRatingsForUser(String username){
