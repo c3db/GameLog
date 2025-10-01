@@ -90,4 +90,18 @@ public class ReviewController {
         URI location = UriComponentsBuilder.fromPath("/api/reviews/{reviewId}").build(oldReview.getId());
         return ResponseEntity.status(HttpStatus.NO_CONTENT).header("Location", String.valueOf(location)).build();
     }
+
+    @DeleteMapping("/reviews/{reviewId}")
+    public ResponseEntity<?> deleteReview(@PathVariable @NonNull Long reviewId){
+        Optional<Review> reviewOptional = reviewRepository.findById(reviewId);
+        if(reviewOptional.isEmpty()){
+            throw new GenericNotFoundException("Review not found for id: " + reviewId);
+        }
+        Review review = reviewOptional.get();
+        if(!Objects.equals(SecurityContextHolder.getContext().getAuthentication().getName(), review.getUser().getUsername())){
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
+        }
+        reviewRepository.delete(review);
+        return ResponseEntity.status(HttpStatus.NO_CONTENT).build();
+    }
 }

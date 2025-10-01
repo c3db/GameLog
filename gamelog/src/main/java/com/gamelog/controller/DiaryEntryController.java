@@ -2,9 +2,7 @@ package com.gamelog.controller;
 
 import com.gamelog.dto.DiaryEntryDTO;
 import com.gamelog.dto.DiaryEntryForm;
-import com.gamelog.dto.ReviewForm;
 import com.gamelog.entity.DiaryEntry;
-import com.gamelog.entity.Review;
 import com.gamelog.entity.User;
 import com.gamelog.exception.GenericNotFoundException;
 import com.gamelog.repository.DiaryEntryRepository;
@@ -88,4 +86,17 @@ public class DiaryEntryController {
         return ResponseEntity.status(HttpStatus.NO_CONTENT).header("Location", String.valueOf(location)).build();
     }
 
+    @DeleteMapping("/diaryEntries/{entryId}")
+    public ResponseEntity<?> deleteDiaryEntry(@PathVariable @NonNull Long entryId){
+        Optional<DiaryEntry> diaryEntryOptional = diaryEntryRepository.findById(entryId);
+        if(diaryEntryOptional.isEmpty()){
+            throw new GenericNotFoundException("Diary entry not found for id: " + entryId);
+        }
+        DiaryEntry diaryEntry = diaryEntryOptional.get();
+        if(!Objects.equals(SecurityContextHolder.getContext().getAuthentication().getName(), diaryEntry.getUser().getUsername())){
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
+        }
+        diaryEntryRepository.delete(diaryEntry);
+        return ResponseEntity.status(HttpStatus.NO_CONTENT).build();
+    }
 }

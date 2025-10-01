@@ -1,12 +1,18 @@
 package com.gamelog.controller;
 
+import com.gamelog.entity.DiaryEntry;
 import com.gamelog.entity.User;
 import com.gamelog.dto.UserInfoDTO;
 import com.gamelog.exception.GenericNotFoundException;
 import com.gamelog.repository.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.lang.NonNull;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.Objects;
 import java.util.Optional;
 
 @RestController
