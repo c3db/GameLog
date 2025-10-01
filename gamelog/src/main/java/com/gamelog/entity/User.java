@@ -21,20 +21,20 @@ public class User {
     private Set<Rating> ratings = new HashSet<>();
     @OneToMany(mappedBy = "id")
     private Set<Review> reviews = new HashSet<>();
-    @OneToOne(cascade = CascadeType.ALL)
-    private Diary diary;
+    @OneToMany(mappedBy = "id")
+    private Set<DiaryEntry> diaryEntries = new HashSet<>();
 
     public User() {
     }
 
-    public User(Long id, String username, String password, Set<Role> roles, Set<Rating> ratings, Set<Review> reviews, Diary diary) {
+    public User(Long id, String username, String password, Set<Role> roles, Set<Rating> ratings, Set<Review> reviews, Set<DiaryEntry> diaryEntries) {
         this.id = id;
         this.username = username;
         this.password = password;
         this.roles = roles;
         this.ratings = ratings;
         this.reviews = reviews;
-        this.diary = diary;
+        this.diaryEntries = diaryEntries;
     }
 
     public void addRoleToUser(Role role){
@@ -89,11 +89,11 @@ public class User {
         this.reviews = reviews;
     }
 
-    public Diary getDiary() {
-        return diary;
+    public Set<DiaryEntry> getDiaryEntries() {
+        return diaryEntries;
     }
 
-    public void setDiary(Diary diary) {
-        this.diary = diary;
+    public void setDiaryEntries(Set<DiaryEntry> diaryEntries) {
+        this.diaryEntries = diaryEntries;
     }
 }

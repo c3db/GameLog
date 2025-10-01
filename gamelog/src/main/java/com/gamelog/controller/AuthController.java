@@ -1,6 +1,5 @@
 package com.gamelog.controller;
 
-import com.gamelog.entity.Diary;
 import com.gamelog.entity.Role;
 import com.gamelog.entity.User;
 import com.gamelog.exception.IncorrectUsernameOrPassword;
@@ -79,8 +78,6 @@ public class AuthController {
         else {
             user.addRoleToUser(new Role("USER"));
         }
-
-        user.setDiary(new Diary());
 
         return user;
     }

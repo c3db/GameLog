@@ -10,6 +10,7 @@ import com.gamelog.repository.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.lang.NonNull;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.util.UriComponentsBuilder;
@@ -73,32 +74,20 @@ public class ReviewController {
         return new ReviewDTO(reviewOptional.get());
     }
 
-    @PutMapping("reviews")
-    public ResponseEntity<?> updateReview(@RequestBody Review review){
-        if(!Objects.equals(SecurityContextHolder.getContext().getAuthentication().getName(), review.getUser().getUsername())){
+    @PatchMapping("/reviews/{reviewId}")
+    public ResponseEntity<?> updateReview(@PathVariable @NonNull Long reviewId, @RequestBody ReviewForm reviewForm){
+        Optional<Review> reviewOptional = reviewRepository.findById(reviewId);
+        if(reviewOptional.isEmpty()){
+            throw new GenericNotFoundException("Review not found for id: " + reviewId);
+        }
+        Review oldReview = reviewOptional.get();
+        if(!Objects.equals(SecurityContextHolder.getContext().getAuthentication().getName(), oldReview.getUser().getUsername())){
             return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
         }
 
-        Optional<User> user = userRepository.findByUsername(review.getUser().getUsername());
-        review.setUser(user.get());
-        UriComponentsBuilder locationComponentsBuilder = UriComponentsBuilder.fromUriString("/api/reviews/{reviewId}");
-
-        if(review.getId() == null){
-            Review newReview = reviewRepository.save(review);
-            URI location = locationComponentsBuilder.build(newReview.getId());
-            return ResponseEntity.created(location).build();
-        }
-
-        Optional<Review> reviewOptional = reviewRepository.findById(review.getId());
-        if(reviewOptional.isPresent()){
-            reviewRepository.save(review);
-            URI location = locationComponentsBuilder.build(review.getId());
-            return ResponseEntity.status(HttpStatus.OK).header("Location", String.valueOf(location)).build();
-        }
-
-        review.setId(null);
-        review = reviewRepository.save(review);
-        URI location = locationComponentsBuilder.build(review.getId());
-        return ResponseEntity.status(HttpStatus.CREATED).header("Location", String.valueOf(location)).build();
+        oldReview.setReview(reviewForm.getReview());
+        reviewRepository.save(oldReview);
+        URI location = UriComponentsBuilder.fromPath("/api/reviews/{reviewId}").build(oldReview.getId());
+        return ResponseEntity.status(HttpStatus.NO_CONTENT).header("Location", String.valueOf(location)).build();
     }
 }

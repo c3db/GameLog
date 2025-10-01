@@ -8,13 +8,13 @@ public class UserInfoDTO {
     private Long id;
     private String username;
     private Set<Role> roles;
-    private Diary diary;
+    private Set<DiaryEntry> diaryEntries;
 
     public UserInfoDTO(User user) {
         this.id = user.getId();
         this.username = user.getUsername();
         this.roles = user.getRoles();
-        this.diary = user.getDiary();
+        this.diaryEntries = user.getDiaryEntries();
     }
 
     public Long getId() {
@@ -41,11 +41,11 @@ public class UserInfoDTO {
         this.roles = roles;
     }
 
-    public Diary getDiary() {
-        return diary;
+    public Set<DiaryEntry> getDiaryEntries() {
+        return diaryEntries;
     }
 
-    public void setDiary(Diary diary) {
-        this.diary = diary;
+    public void setDiaryEntries(Set<DiaryEntry> diaryEntries) {
+        this.diaryEntries = diaryEntries;
     }
 }

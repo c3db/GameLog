@@ -55,7 +55,7 @@ public class Rating {
     }
 
     public void setRating(Integer rating) {
-        if ((rating < 0) || (rating > 5)) {
+        if ((rating <= 0) || (rating > 5)) {
             throw new InvalidRating();
         }
         this.rating = rating;
