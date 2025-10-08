@@ -20,11 +20,18 @@ public class GameService {
             " genres, platforms, involved_companies, dlcs, similar_games;\n";
 
     public GameService(RestClient.Builder builder){
-        this.restClient = builder.baseUrl("https://api.igdb.com/v4").build();
+        this.restClient = builder.baseUrl("https://api.igdb.com/v4/games").build();
     }
 
     public Set<GameDTO> searchByName(String name, int limit){
-        return this.restClient.post().uri("/games").body(fields + "search \"" + name + "\";\nlimit " + limit + ";")
+        return this.restClient.post().body(fields + "search \"" + name + "\";\nlimit " + limit + ";")
+                .header("Client-ID", clientId)
+                .header("Authorization", "Bearer " + oAuthService.getToken())
+                .retrieve().body(new ParameterizedTypeReference<>() {});
+    }
+
+    public Set<GameDTO> searchById(Long id){
+        return this.restClient.post().body(fields + "where id = " + id + ";")
                 .header("Client-ID", clientId)
                 .header("Authorization", "Bearer " + oAuthService.getToken())
                 .retrieve().body(new ParameterizedTypeReference<>() {});

@@ -17,4 +17,9 @@ public class GameController {
     public Set<GameDTO> getGames(@RequestParam String name, @RequestParam int limit){
         return gameService.searchByName(name, limit);
     }
+
+    @GetMapping("/games/{gameId}")
+    public Set<GameDTO> getGameById(@PathVariable Long gameId){
+        return gameService.searchById(gameId);
+    }
 }
