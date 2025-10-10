@@ -2,6 +2,8 @@ package com.gamelog.service;
 
 import com.gamelog.dto.TokenDTO;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClient;
 
@@ -24,6 +26,7 @@ public class OAuthService {
         this.restClient = builder.baseUrl("https://id.twitch.tv/oauth2").build();
     }
 
+    @Cacheable(value = "tokenCache")
     public String getToken() {
         if(tokenDTO == null || expirationDate.isBefore(LocalDate.now())){
             login();
@@ -31,6 +34,7 @@ public class OAuthService {
         return tokenDTO.getAccessToken();
     }
 
+    @CacheEvict(value = "tokenCache")
     private void login(){
         tokenDTO = this.restClient.post().uri("/token?client_id={client_id}&" +
                 "client_secret={client_secret}&grant_type=client_credentials", clientId, clientSecret)

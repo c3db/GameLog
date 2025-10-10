@@ -3,8 +3,10 @@ package com.gamelog.dto;
 import com.fasterxml.jackson.databind.PropertyNamingStrategies;
 import com.fasterxml.jackson.databind.annotation.JsonNaming;
 
+import java.io.Serializable;
+
 @JsonNaming(PropertyNamingStrategies.SnakeCaseStrategy.class)
-public class CoverDTO {
+public class CoverDTO implements Serializable {
     private Long id;
     private Long game;
     private String imageId;

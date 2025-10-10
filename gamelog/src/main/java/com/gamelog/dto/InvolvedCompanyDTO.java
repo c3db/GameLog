@@ -1,6 +1,8 @@
 package com.gamelog.dto;
 
-public class InvolvedCompanyDTO {
+import java.io.Serializable;
+
+public class InvolvedCompanyDTO implements Serializable {
     private Long id;
     private Long company;
     private Boolean developer;

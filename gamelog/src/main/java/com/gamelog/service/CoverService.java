@@ -3,6 +3,7 @@ package com.gamelog.service;
 import com.gamelog.dto.CoverDTO;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClient;
@@ -10,7 +11,7 @@ import org.springframework.web.client.RestClient;
 import java.util.Set;
 
 @Service
-public class CoverService {
+public class CoverService{
     @Autowired
     private OAuthService oAuthService;
     @Value("${client_id}")
@@ -22,6 +23,7 @@ public class CoverService {
         this.restClient = builder.baseUrl("https://api.igdb.com/v4/covers").build();
     }
 
+    @Cacheable(value = "covers", key = "#id")
     public Set<CoverDTO> searchById(Long id){
         return this.restClient.post().body(fields + "where id = " + id + ";")
                 .header("Client-ID", clientId)
@@ -29,6 +31,7 @@ public class CoverService {
                 .retrieve().body(new ParameterizedTypeReference<>() {});
     }
 
+    @Cacheable(value = "covers", key = "#id")
     public Set<CoverDTO> searchByGame(Long gameId){
         return this.restClient.post().body(fields + "where game = " + gameId + ";")
                 .header("Client-ID", clientId)

@@ -3,8 +3,10 @@ package com.gamelog.dto;
 import com.fasterxml.jackson.databind.PropertyNamingStrategies;
 import com.fasterxml.jackson.databind.annotation.JsonNaming;
 
+import java.io.Serializable;
+
 @JsonNaming(PropertyNamingStrategies.SnakeCaseStrategy.class)
-public class TokenDTO {
+public class TokenDTO implements Serializable {
     private String accessToken;
     private Long expiresIn;
     private String tokenType;

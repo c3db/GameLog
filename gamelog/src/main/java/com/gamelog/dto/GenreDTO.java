@@ -1,6 +1,8 @@
 package com.gamelog.dto;
 
-public class GenreDTO {
+import java.io.Serializable;
+
+public class GenreDTO implements Serializable {
     private Long id;
     private String name;
     private String slug;

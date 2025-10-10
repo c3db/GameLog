@@ -3,11 +3,12 @@ package com.gamelog.dto;
 import com.fasterxml.jackson.databind.PropertyNamingStrategies;
 import com.fasterxml.jackson.databind.annotation.JsonNaming;
 
+import java.io.Serializable;
 import java.util.HashSet;
 import java.util.Set;
 
 @JsonNaming(PropertyNamingStrategies.SnakeCaseStrategy.class)
-public class CompanyDTO {
+public class CompanyDTO implements Serializable {
     private Long id;
     private Integer country;
     private String description;

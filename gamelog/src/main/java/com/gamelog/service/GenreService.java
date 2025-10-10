@@ -3,6 +3,7 @@ package com.gamelog.service;
 import com.gamelog.dto.GenreDTO;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClient;
@@ -22,6 +23,7 @@ public class GenreService {
         this.restClient = builder.baseUrl("https://api.igdb.com/v4/genres").build();
     }
 
+    @Cacheable(value = "genres", key = "#id")
     public Set<GenreDTO> searchById(Long id){
         return this.restClient.post().body(fields + "where id = " + id + ";")
                 .header("Client-ID", clientId)
