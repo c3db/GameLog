@@ -16,7 +16,7 @@ public class GameService {
     @Value("${client_id}")
     private String clientId;
     private final RestClient restClient;
-    private final String fields = "fields id, name, summary, cover, first_release_date, artworks," +
+    private final String fields = "fields id, name, slug, summary, cover, first_release_date, artworks," +
             " genres, platforms, involved_companies, dlcs, similar_games;\n";
 
     public GameService(RestClient.Builder builder){

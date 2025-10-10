@@ -10,6 +10,7 @@ import java.util.Set;
 public class GameDTO {
     private Long id;
     private String name;
+    private String slug;
     private String summary;
     private Long cover;
     private Long firstReleaseDate;
@@ -22,11 +23,12 @@ public class GameDTO {
     public GameDTO() {
     }
 
-    public GameDTO(Long id, String name, String summary, Long cover, Long firstReleaseDate,
-                   Set<Long> genres, Set<Long> platforms, Set<Long> involvedCompanies,
-                   Set<Long> dlcs, Set<Long> similarGames) {
+    public GameDTO(Long id, String name, String slug, String summary, Long cover,
+                   Long firstReleaseDate, Set<Long> genres, Set<Long> platforms,
+                   Set<Long> involvedCompanies, Set<Long> dlcs, Set<Long> similarGames) {
         this.id = id;
         this.name = name;
+        this.slug = slug;
         this.summary = summary;
         this.cover = cover;
         this.firstReleaseDate = firstReleaseDate;
@@ -51,6 +53,14 @@ public class GameDTO {
 
     public void setName(String name) {
         this.name = name;
+    }
+
+    public String getSlug() {
+        return slug;
+    }
+
+    public void setSlug(String slug) {
+        this.slug = slug;
     }
 
     public String getSummary() {
