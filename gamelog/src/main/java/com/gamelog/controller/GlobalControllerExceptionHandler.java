@@ -7,7 +7,9 @@ import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+import org.springframework.web.servlet.NoHandlerFoundException;
 
+import java.net.ConnectException;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
@@ -55,5 +57,23 @@ public class GlobalControllerExceptionHandler {
         errorResponse.put("message", exception.getMessage());
         errorResponse.put("status", HttpStatus.BAD_REQUEST.toString());
         return new ResponseEntity<>(errorResponse, HttpStatus.BAD_REQUEST);
+    }
+
+    @ExceptionHandler(ConnectException.class)
+    public ResponseEntity<Map<String, String>> handleConnectionException(Exception exception){
+        Map<String, String> errorResponse = new HashMap<>();
+
+        errorResponse.put("message", exception.getMessage());
+        errorResponse.put("status", HttpStatus.SERVICE_UNAVAILABLE.toString());
+        return new ResponseEntity<>(errorResponse, HttpStatus.SERVICE_UNAVAILABLE);
+    }
+
+    @ExceptionHandler(NoHandlerFoundException.class)
+    public ResponseEntity<Map<String, String>> handleNoHandler(Exception exception){
+        Map<String, String> errorResponse = new HashMap<>();
+
+        errorResponse.put("message", exception.getMessage());
+        errorResponse.put("status", HttpStatus.NOT_FOUND.toString());
+        return new ResponseEntity<>(errorResponse, HttpStatus.NOT_FOUND);
     }
 }
