@@ -18,10 +18,7 @@ import org.springframework.web.util.UriComponentsBuilder;
 
 import javax.net.ssl.HttpsURLConnection;
 import java.net.URI;
-import java.util.Collections;
-import java.util.List;
-import java.util.Objects;
-import java.util.Optional;
+import java.util.*;
 import java.util.stream.Collectors;
 
 @RestController
@@ -60,12 +57,12 @@ public class RatingController {
     }
 
     @GetMapping("/ratings")
-    public List<RatingDTO> getRatings(@RequestParam(name = "username") String username,@RequestParam(required = false) Long gameId){
+    public List<RatingDTO> getRatings(@RequestParam(name = "userId") Long userId, @RequestParam(required = false) Long gameId){
         if(gameId == null){
-            return getRatingsForUser(username);
+            return ratingRepository.findByUserId(userId).get().stream().map(RatingDTO::new).collect(Collectors.toList());
         }
         else
-            return Collections.singletonList(getRatingForUserAndGame(username, gameId));
+            return Collections.singletonList(new RatingDTO(ratingRepository.findByUserIdAndGameId(userId, gameId).get()));
     }
 
     @GetMapping("/ratings/{ratingId}")
@@ -108,28 +105,5 @@ public class RatingController {
         }
         ratingRepository.delete(rating);
         return ResponseEntity.status(HttpStatus.NO_CONTENT).build();
-    }
-
-    private List<RatingDTO> getRatingsForUser(String username){
-        Optional<User> userOptional = userRepository.findByUsername(username);
-        if(userOptional.isEmpty()){
-            throw new GenericNotFoundException("User not found.");
-        }
-
-        User user = userOptional.get();
-
-        return ratingRepository.findByUserId(user.getId()).get().stream().map(RatingDTO::new).collect(Collectors.toList());
-    }
-
-    private RatingDTO getRatingForUserAndGame(String username, Long gameId) {
-        Optional<User> userOptional = userRepository.findByUsername(username);
-        if (userOptional.isEmpty()) {
-            throw new GenericNotFoundException("User not found.");
-        }
-
-        User user = userOptional.get();
-        Optional<Rating> ratingOptional = ratingRepository.findByUserIdAndGameId(user.getId(), gameId);
-
-        return ratingOptional.map(RatingDTO::new).orElse(null);
     }
 }

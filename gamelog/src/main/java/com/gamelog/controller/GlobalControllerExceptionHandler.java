@@ -13,6 +13,7 @@ import java.net.ConnectException;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.NoSuchElementException;
 
 @ControllerAdvice
 public class GlobalControllerExceptionHandler {
@@ -70,6 +71,15 @@ public class GlobalControllerExceptionHandler {
 
     @ExceptionHandler(NoHandlerFoundException.class)
     public ResponseEntity<Map<String, String>> handleNoHandler(Exception exception){
+        Map<String, String> errorResponse = new HashMap<>();
+
+        errorResponse.put("message", exception.getMessage());
+        errorResponse.put("status", HttpStatus.NOT_FOUND.toString());
+        return new ResponseEntity<>(errorResponse, HttpStatus.NOT_FOUND);
+    }
+
+    @ExceptionHandler(NoSuchElementException.class)
+    public ResponseEntity<Map<String, String>> handleNoSuchElement(Exception exception){
         Map<String, String> errorResponse = new HashMap<>();
 
         errorResponse.put("message", exception.getMessage());
