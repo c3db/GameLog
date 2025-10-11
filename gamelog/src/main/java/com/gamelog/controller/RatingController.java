@@ -22,7 +22,7 @@ import java.util.*;
 import java.util.stream.Collectors;
 
 @RestController
-@RequestMapping("/api")
+@RequestMapping("/api/ratings")
 public class RatingController {
     @Autowired
     private RatingRepository ratingRepository;
@@ -30,7 +30,7 @@ public class RatingController {
     @Autowired
     private UserRepository userRepository;
 
-    @PostMapping("/ratings")
+    @PostMapping
     public ResponseEntity<?> createRating(@RequestBody RatingForm ratingForm){
         String username = SecurityContextHolder.getContext().getAuthentication().getPrincipal().toString();
 
@@ -56,16 +56,16 @@ public class RatingController {
         return ResponseEntity.created(location).build();
     }
 
-    @GetMapping("/ratings")
-    public List<RatingDTO> getRatings(@RequestParam(name = "userId") Long userId, @RequestParam(required = false) Long gameId){
-        if(gameId == null){
-            return ratingRepository.findByUserId(userId).get().stream().map(RatingDTO::new).collect(Collectors.toList());
+    @GetMapping
+    public Set<RatingDTO> getRatings(@RequestParam(name = "userId", required = false) Long userId, @RequestParam Long gameId){
+        if(userId == null) {
+            return ratingRepository.findByGameId(gameId).get().stream().map(RatingDTO::new).collect(Collectors.toSet());
         }
         else
-            return Collections.singletonList(new RatingDTO(ratingRepository.findByUserIdAndGameId(userId, gameId).get()));
+            return Collections.singleton(new RatingDTO(ratingRepository.findByUserIdAndGameId(userId, gameId).get()));
     }
 
-    @GetMapping("/ratings/{ratingId}")
+    @GetMapping("/{ratingId}")
     public RatingDTO getRating(@PathVariable @NonNull Long ratingId){
         Optional<Rating> ratingOptional = ratingRepository.findById(ratingId);
         if(ratingOptional.isEmpty()){
@@ -76,7 +76,7 @@ public class RatingController {
         return new RatingDTO(rating);
     }
 
-    @PatchMapping("/ratings/{ratingId}")
+    @PatchMapping("/{ratingId}")
     public ResponseEntity<?> updateRating(@PathVariable @NonNull Long ratingId, @RequestBody RatingForm ratingForm){
         Optional<Rating> ratingOptional = ratingRepository.findById(ratingId);
         if(ratingOptional.isEmpty()){
@@ -93,7 +93,7 @@ public class RatingController {
         return ResponseEntity.status(HttpStatus.NO_CONTENT).header("Location", String.valueOf(location)).build();
     }
 
-    @DeleteMapping("/ratings/{ratingId}")
+    @DeleteMapping("/{ratingId}")
     public ResponseEntity<?> deleteRating(@PathVariable @NonNull Long ratingId){
         Optional<Rating> ratingOptional = ratingRepository.findById(ratingId);
         if(ratingOptional.isEmpty()){
