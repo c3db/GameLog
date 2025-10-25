@@ -1,25 +1,23 @@
 package com.gamelog.dto;
 
 import com.gamelog.entity.Rating;
-import com.gamelog.entity.Review;
-import com.gamelog.entity.User;
 
 public class RatingDTO {
     private Long id;
-    private UserInfoDTO user;
+    private Long userId;
     private Long gameId;
     private Integer rating;
 
-    public RatingDTO(Long id, User user, Long gameId, Integer rating) {
+    public RatingDTO(Long id, Long userId, Long gameId, Integer rating) {
         this.id = id;
-        this.user = new UserInfoDTO(user);
+        this.userId = userId;
         this.gameId = gameId;
         this.rating = rating;
     }
 
     public RatingDTO(Rating rating) {
         this.id = rating.getId();
-        this.user = new UserInfoDTO(rating.getUser());
+        this.userId = rating.getUser().getId();
         this.gameId = rating.getGameId();
         this.rating = rating.getRating();
     }
@@ -32,12 +30,12 @@ public class RatingDTO {
         this.id = id;
     }
 
-    public UserInfoDTO getUser() {
-        return user;
+    public Long getUserId() {
+        return userId;
     }
 
-    public void setUser(UserInfoDTO user) {
-        this.user = user;
+    public void setUserId(Long userId) {
+        this.userId = userId;
     }
 
     public Long getGameId() {

@@ -47,23 +47,6 @@ public class ReviewController {
         return ResponseEntity.created(location).build();
     }
 
-    @GetMapping("/reviews")
-    public List<ReviewDTO> getReviews(@RequestParam(required = false) Long userId, @RequestParam Long gameId){
-        Optional<List<Review>> reviews;
-
-        if(userId != null){
-            reviews = reviewRepository.findByUserIdAndGameId(userId, gameId);
-        }else {
-            reviews = reviewRepository.findByGameId(gameId);
-        }
-
-        if(reviews.isEmpty()){
-            throw new GenericNotFoundException("Review not found.");
-        }
-
-        return reviews.get().stream().map(ReviewDTO::new).collect(Collectors.toList());
-    }
-
     @GetMapping("/reviews/{reviewId}")
     public ReviewDTO getReview(@PathVariable Long reviewId){
         Optional<Review> reviewOptional = reviewRepository.findById(reviewId);

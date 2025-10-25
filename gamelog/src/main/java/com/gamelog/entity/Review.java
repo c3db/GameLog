@@ -3,6 +3,8 @@ package com.gamelog.entity;
 import com.gamelog.dto.ReviewForm;
 import jakarta.persistence.*;
 
+import java.time.LocalDate;
+
 @Entity
 @Table(name = "reviews")
 public class Review {
@@ -16,6 +18,8 @@ public class Review {
     private Long gameId;
     @Column(name = "review", nullable = false)
     private String review;
+    @Column(name = "date", nullable = false)
+    private LocalDate date;
 
     public Review() {
     }
@@ -24,12 +28,14 @@ public class Review {
         this.user = user;
         this.gameId = gameId;
         this.review = review;
+        this.date = LocalDate.now();
     }
 
-    public Review(ReviewForm reviewDTO, User user) {
+    public Review(ReviewForm reviewForm, User user) {
         this.user = user;
-        this.gameId = reviewDTO.getGameId();
-        this.review = reviewDTO.getReview();
+        this.gameId = reviewForm.getGameId();
+        this.review = reviewForm.getReview();
+        this.date = LocalDate.now();
     }
 
     public Long getId() {
@@ -62,5 +68,13 @@ public class Review {
 
     public void setReview(String review) {
         this.review = review;
+    }
+
+    public LocalDate getDate() {
+        return date;
+    }
+
+    public void setDate(LocalDate date) {
+        this.date = date;
     }
 }

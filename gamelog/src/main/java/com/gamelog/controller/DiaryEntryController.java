@@ -16,10 +16,8 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.util.UriComponentsBuilder;
 
 import java.net.URI;
-import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
-import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("/api")
@@ -57,16 +55,6 @@ public class DiaryEntryController {
         }
 
         return new DiaryEntryDTO(entryOptional.get());
-    }
-
-    @GetMapping("/diaryEntries")
-    public List<DiaryEntryDTO> getDiaryEntries(@RequestParam Long userId){
-        Optional<List<DiaryEntry>> entries = diaryEntryRepository.findByUserId(userId);
-        if(entries.isEmpty()){
-            throw new GenericNotFoundException("Diary entries not found.");
-        }
-
-        return entries.get().stream().map(DiaryEntryDTO::new).collect(Collectors.toList());
     }
 
     @PatchMapping("/diaryEntries/{entryId}")

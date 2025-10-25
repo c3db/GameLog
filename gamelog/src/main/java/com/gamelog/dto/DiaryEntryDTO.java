@@ -1,10 +1,6 @@
 package com.gamelog.dto;
 
 import com.gamelog.entity.DiaryEntry;
-import com.gamelog.entity.User;
-import jakarta.persistence.Column;
-import jakarta.persistence.JoinColumn;
-import jakarta.persistence.ManyToOne;
 
 import java.time.LocalDate;
 

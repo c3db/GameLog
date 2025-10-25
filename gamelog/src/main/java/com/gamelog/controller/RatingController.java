@@ -7,7 +7,6 @@ import com.gamelog.dto.RatingForm;
 import com.gamelog.exception.GenericNotFoundException;
 import com.gamelog.repository.RatingRepository;
 import com.gamelog.repository.UserRepository;
-import org.apache.coyote.Response;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -16,10 +15,8 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.util.UriComponentsBuilder;
 
-import javax.net.ssl.HttpsURLConnection;
 import java.net.URI;
 import java.util.*;
-import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("/api/ratings")
@@ -54,15 +51,6 @@ public class RatingController {
         URI location = UriComponentsBuilder.fromUriString("/api/ratings/{ratingId}").build(rating.getId());
 
         return ResponseEntity.created(location).build();
-    }
-
-    @GetMapping
-    public Set<RatingDTO> getRatings(@RequestParam(name = "userId", required = false) Long userId, @RequestParam Long gameId){
-        if(userId == null) {
-            return ratingRepository.findByGameId(gameId).get().stream().map(RatingDTO::new).collect(Collectors.toSet());
-        }
-        else
-            return Collections.singleton(new RatingDTO(ratingRepository.findByUserIdAndGameId(userId, gameId).get()));
     }
 
     @GetMapping("/{ratingId}")
