@@ -23,11 +23,13 @@ public class User {
     private Set<Review> reviews = new HashSet<>();
     @OneToMany(mappedBy = "id")
     private Set<DiaryEntry> diaryEntries = new HashSet<>();
+    @OneToMany(mappedBy = "id")
+    private Set<GameLog> playedGames = new HashSet<>();
 
     public User() {
     }
 
-    public User(Long id, String username, String password, Set<Role> roles, Set<Rating> ratings, Set<Review> reviews, Set<DiaryEntry> diaryEntries) {
+    public User(Long id, String username, String password, Set<Role> roles, Set<Rating> ratings, Set<Review> reviews, Set<DiaryEntry> diaryEntries, Set<GameLog> playedGames) {
         this.id = id;
         this.username = username;
         this.password = password;
@@ -35,6 +37,7 @@ public class User {
         this.ratings = ratings;
         this.reviews = reviews;
         this.diaryEntries = diaryEntries;
+        this.playedGames = playedGames;
     }
 
     public void addRoleToUser(Role role){
