@@ -5,7 +5,7 @@ import com.gamelog.dto.GameStatusForm;
 import com.gamelog.entity.GameStatus;
 import com.gamelog.entity.User;
 import com.gamelog.exception.GenericNotFoundException;
-import com.gamelog.repository.GameLogRepository;
+import com.gamelog.repository.GameStatusRepository;
 import com.gamelog.repository.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -20,15 +20,15 @@ import java.util.Objects;
 import java.util.Optional;
 
 @RestController
-@RequestMapping("/api/gameLogs")
+@RequestMapping("/api/gameStatuses")
 public class GameStatusController {
     @Autowired
-    private GameLogRepository gameLogRepository;
+    private GameStatusRepository gameStatusRepository;
     @Autowired
     private UserRepository userRepository;
 
     @PostMapping
-    public ResponseEntity<?> createGameLog(@RequestBody GameStatusForm gameLogForm){
+    public ResponseEntity<?> createGameStatus(@RequestBody GameStatusForm gameStatusForm){
         String username = SecurityContextHolder.getContext().getAuthentication().getPrincipal().toString();
 
         Optional<User> userOptional = userRepository.findByUsername(username);
@@ -39,14 +39,14 @@ public class GameStatusController {
         User user = userOptional.get();
         GameStatus gameLog;
 
-        Optional<GameStatus> gameStatusOptional = gameLogRepository.findByUserIdAndGameId(user.getId(), gameLogForm.getGameId());
+        Optional<GameStatus> gameStatusOptional = gameStatusRepository.findByUserIdAndGameId(user.getId(), gameStatusForm.getGameId());
         if(gameStatusOptional.isPresent()){
             gameLog = gameStatusOptional.get();
-            gameLog.setStatus(gameLogForm.getStatus());
-            gameLogRepository.save(gameLog);
+            gameLog.setStatus(gameStatusForm.getStatus());
+            gameStatusRepository.save(gameLog);
         }
         else {
-            gameLog = gameLogRepository.save(new GameStatus(user, gameLogForm.getGameId(), gameLogForm.getStatus()));
+            gameLog = gameStatusRepository.save(new GameStatus(user, gameStatusForm.getGameId(), gameStatusForm.getStatus()));
         }
 
         URI location = UriComponentsBuilder.fromUriString("/api/gameLogs/{gameLogId}").build(gameLog.getId());
@@ -56,7 +56,7 @@ public class GameStatusController {
 
     @GetMapping("/{gameLogId}")
     public GameStatusDTO getGameLog(@PathVariable Long gameLogId){
-        Optional<GameStatus> gameLogOptional = gameLogRepository.findById(gameLogId);
+        Optional<GameStatus> gameLogOptional = gameStatusRepository.findById(gameLogId);
         if(gameLogOptional.isEmpty()){
             throw new GenericNotFoundException("Game Log not found for id: " + gameLogId);
         }
@@ -67,7 +67,7 @@ public class GameStatusController {
 
     @DeleteMapping("/{gameLogId}")
     public ResponseEntity<?> deleteGameLog(@PathVariable @NonNull Long gameLogId){
-        Optional<GameStatus> gameLogOptional = gameLogRepository.findById(gameLogId);
+        Optional<GameStatus> gameLogOptional = gameStatusRepository.findById(gameLogId);
         if(gameLogOptional.isEmpty()){
             throw new GenericNotFoundException("Game Log not found for id: " + gameLogId);
         }
@@ -75,7 +75,7 @@ public class GameStatusController {
         if(!Objects.equals(SecurityContextHolder.getContext().getAuthentication().getName(), gameLog.getUser().getUsername())){
            return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
         }
-        gameLogRepository.delete(gameLog);
+        gameStatusRepository.delete(gameLog);
         return ResponseEntity.status(HttpStatus.NO_CONTENT).build();
     }
 }

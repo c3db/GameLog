@@ -1,6 +1,7 @@
 package com.gamelog.controller;
 
 import com.gamelog.exception.*;
+import org.hibernate.PropertyValueException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.MissingServletRequestParameterException;
@@ -85,5 +86,14 @@ public class GlobalControllerExceptionHandler {
         errorResponse.put("message", exception.getMessage());
         errorResponse.put("status", HttpStatus.NOT_FOUND.toString());
         return new ResponseEntity<>(errorResponse, HttpStatus.NOT_FOUND);
+    }
+
+    @ExceptionHandler(PropertyValueException.class)
+    public ResponseEntity<Map<String, String>> handlePropertyValueException(Exception exception){
+        Map<String, String> errorResponse = new HashMap<>();
+
+        errorResponse.put("message", exception.getMessage());
+        errorResponse.put("status", HttpStatus.BAD_REQUEST.toString());
+        return new ResponseEntity<>(errorResponse, HttpStatus.BAD_REQUEST);
     }
 }
