@@ -1,0 +1,69 @@
+package com.gamelog.dto;
+
+import com.gamelog.entity.Review;
+
+import java.time.LocalDate;
+
+public class ReviewDTO {
+    private Long id;
+    private String review;
+    private Long gameId;
+    private Long userId;
+    private LocalDate date;
+
+    public ReviewDTO(Long id, Long userId, String review, Long gameId, LocalDate date) {
+        this.id = id;
+        this.userId = userId;
+        this.review = review;
+        this.gameId = gameId;
+        this.date = date;
+    }
+
+    public ReviewDTO(Review review){
+        this.id = review.getId();
+        this.review = review.getReview();
+        this.gameId = review.getGameId();
+        this.userId = review.getUser().getId();
+        this.date = review.getDate();
+    }
+
+    public Long getId() {
+        return id;
+    }
+
+    public void setId(Long id) {
+        this.id = id;
+    }
+
+    public String getReview() {
+        return review;
+    }
+
+    public void setReview(String review) {
+        this.review = review;
+    }
+
+    public Long getGameId() {
+        return gameId;
+    }
+
+    public void setGameId(Long gameId) {
+        this.gameId = gameId;
+    }
+
+    public Long getUserId() {
+        return userId;
+    }
+
+    public void setUserId(Long userId) {
+        this.userId = userId;
+    }
+
+    public LocalDate getDate() {
+        return date;
+    }
+
+    public void setDate(LocalDate date) {
+        this.date = date;
+    }
+}
