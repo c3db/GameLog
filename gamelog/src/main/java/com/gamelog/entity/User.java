@@ -24,12 +24,12 @@ public class User {
     @OneToMany(mappedBy = "id")
     private Set<DiaryEntry> diaryEntries = new HashSet<>();
     @OneToMany(mappedBy = "id")
-    private Set<GameLog> playedGames = new HashSet<>();
+    private Set<GameStatus> playedGames = new HashSet<>();
 
     public User() {
     }
 
-    public User(Long id, String username, String password, Set<Role> roles, Set<Rating> ratings, Set<Review> reviews, Set<DiaryEntry> diaryEntries, Set<GameLog> playedGames) {
+    public User(Long id, String username, String password, Set<Role> roles, Set<Rating> ratings, Set<Review> reviews, Set<DiaryEntry> diaryEntries, Set<GameStatus> playedGames) {
         this.id = id;
         this.username = username;
         this.password = password;

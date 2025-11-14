@@ -1,12 +1,12 @@
 package com.gamelog.dto;
 
-import com.gamelog.entity.GameStatus;
+import com.gamelog.entity.GameStatusTypes;
 
-public class GameLogForm {
+public class GameStatusForm {
     private Long gameId;
-    private GameStatus gameStatus;
+    private GameStatusTypes gameStatus;
 
-    public GameLogForm(Long gameId, GameStatus gameStatus) {
+    public GameStatusForm(Long gameId, GameStatusTypes gameStatus) {
         this.gameId = gameId;
         this.gameStatus = gameStatus;
     }
@@ -19,11 +19,11 @@ public class GameLogForm {
         this.gameId = gameId;
     }
 
-    public GameStatus getStatus() {
+    public GameStatusTypes getStatus() {
         return gameStatus;
     }
 
-    public void setStatus(GameStatus gameStatus) {
+    public void setStatus(GameStatusTypes gameStatus) {
         this.gameStatus = gameStatus;
     }
 }
