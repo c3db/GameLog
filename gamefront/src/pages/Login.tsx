@@ -1,8 +1,7 @@
-import '../styles/Login.css';
 import { SetStateAction, useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Input, Button, Box, Alert } from '@mui/joy';
-import { link } from 'fs';
+import { Stack } from '@mui/system';
 
 const Login = () => {
   const [username, setUsername] = useState("");
@@ -13,7 +12,7 @@ const Login = () => {
 
   const handleLogin = async () => {
     try {
-      const response = await fetch(`${process.env.REACT_APP_SERVER}/auth/login`, {
+      const response: Response = await fetch(`${process.env.REACT_APP_SERVER}/auth/login`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json'
@@ -31,12 +30,13 @@ const Login = () => {
       localStorage.setItem('authKey', token);
       navigate('/home');
 
-    } catch (e) {
-      let error = "";
-      if (e instanceof Error) {
-        error = e.message;
+    } catch (error) {
+      let errorMessage: string = "";
+      if (error instanceof Error) {
+        errorMessage = error.message;
       }
-      setAlertMessage(error);
+      console.log(typeof errorMessage);
+      setAlertMessage(errorMessage);
       setAlertVisible(true);
       setTimeout(() => setAlertVisible(false), 3000);
     }
@@ -48,17 +48,17 @@ const Login = () => {
         sx={{ position: 'fixed', top: 16, left: '50%', transform: 'translateX(-50%)' }}>
         {alertVisible && <Alert variant="solid" color='danger' size='lg'>{alertMessage}</Alert>}
       </Box>
-      <Box
-        sx={{ display: 'grid', gap: 2, alignItems: 'center', flexWrap: 'wrap' }}>
+      <Stack spacing={5}
+        sx={{ '--hue': Math.min(password.length * 10, 120) }}>
         <h2>Login</h2>
-        <Box>
+        <Stack spacing={1}>
           <Input placeholder='Username' size='lg' variant='outlined' sx={{ mb: 1 }} onChange={(e) => {
             setUsername(e.target.value);
           }} />
-          <Input placeholder='Password' size='lg' variant='outlined' onChange={(e) => {
+          <Input type="password" placeholder='Password' size='lg' variant='outlined' onChange={(e) => {
             setPassword(e.target.value);
           }} />
-        </Box>
+        </Stack>
         <Box>
           <Button size='lg' variant='solid' sx={{ mr: 2 }} onClick={() => {
             handleLogin();
@@ -67,7 +67,7 @@ const Login = () => {
             Don't have and account? Register
           </Link>
         </Box>
-      </Box >
+      </Stack >
     </Box >
   )
 }
