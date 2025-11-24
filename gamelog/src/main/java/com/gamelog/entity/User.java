@@ -8,95 +8,100 @@ import java.util.Set;
 @Entity
 @Table(name = "users")
 public class User {
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
-    @Column(name = "username", unique = true)
-    private String username;
-    @Column(name = "password")
-    private String password;
-    @ManyToMany(fetch = FetchType.EAGER, cascade = CascadeType.ALL)
-    private Set<Role> roles = new HashSet<>();
-    @OneToMany(mappedBy = "id")
-    private Set<Rating> ratings = new HashSet<>();
-    @OneToMany(mappedBy = "id")
-    private Set<Review> reviews = new HashSet<>();
-    @OneToMany(mappedBy = "id")
-    private Set<DiaryEntry> diaryEntries = new HashSet<>();
-    @OneToMany(mappedBy = "id")
-    private Set<GameStatus> playedGames = new HashSet<>();
+  @Id
+  @GeneratedValue(strategy = GenerationType.IDENTITY)
+  private Long id;
+  @Column(name = "username", unique = true)
+  private String username;
+  @Column(name = "password")
+  private String password;
+  @ManyToMany(fetch = FetchType.EAGER, cascade = CascadeType.ALL)
+  private Set<Role> roles = new HashSet<>();
+  @OneToMany(mappedBy = "id")
+  private Set<Rating> ratings = new HashSet<>();
+  @OneToMany(mappedBy = "id")
+  private Set<Review> reviews = new HashSet<>();
+  @OneToMany(mappedBy = "id")
+  private Set<DiaryEntry> diaryEntries = new HashSet<>();
+  @OneToMany(mappedBy = "id")
+  private Set<GameStatus> playedGames = new HashSet<>();
 
-    public User() {
-    }
+  public User() {
+  }
 
-    public User(Long id, String username, String password, Set<Role> roles, Set<Rating> ratings, Set<Review> reviews, Set<DiaryEntry> diaryEntries, Set<GameStatus> playedGames) {
-        this.id = id;
-        this.username = username;
-        this.password = password;
-        this.roles = roles;
-        this.ratings = ratings;
-        this.reviews = reviews;
-        this.diaryEntries = diaryEntries;
-        this.playedGames = playedGames;
-    }
+  public User(Long id, String username, String password, Set<Role> roles, Set<Rating> ratings, Set<Review> reviews,
+      Set<DiaryEntry> diaryEntries, Set<GameStatus> playedGames) {
+    this.id = id;
+    this.username = username;
+    this.password = password;
+    this.roles = roles;
+    this.ratings = ratings;
+    this.reviews = reviews;
+    this.diaryEntries = diaryEntries;
+    this.playedGames = playedGames;
+  }
 
-    public void addRoleToUser(Role role){
-        roles.add(role);
-    }
+  public Boolean isAdmin() {
+    return this.roles.contains(new Role("ADMIN"));
+  }
 
-    public Long getId() {
-        return id;
-    }
+  public void addRoleToUser(Role role) {
+    roles.add(role);
+  }
 
-    public void setId(Long id) {
-        this.id = id;
-    }
+  public Long getId() {
+    return id;
+  }
 
-    public String getUsername() {
-        return username;
-    }
+  public void setId(Long id) {
+    this.id = id;
+  }
 
-    public void setUsername(String username) {
-        this.username = username;
-    }
+  public String getUsername() {
+    return username;
+  }
 
-    public String getPassword() {
-        return password;
-    }
+  public void setUsername(String username) {
+    this.username = username;
+  }
 
-    public void setPassword(String password) {
-        this.password = password;
-    }
+  public String getPassword() {
+    return password;
+  }
 
-    public Set<Role> getRoles() {
-        return roles;
-    }
+  public void setPassword(String password) {
+    this.password = password;
+  }
 
-    public void setRoles(Set<Role> roles) {
-        this.roles = roles;
-    }
+  public Set<Role> getRoles() {
+    return roles;
+  }
 
-    public Set<Rating> getRatings() {
-        return ratings;
-    }
+  public void setRoles(Set<Role> roles) {
+    this.roles = roles;
+  }
 
-    public void setRatings(Set<Rating> ratings) {
-        this.ratings = ratings;
-    }
+  public Set<Rating> getRatings() {
+    return ratings;
+  }
 
-    public Set<Review> getReviews() {
-        return reviews;
-    }
+  public void setRatings(Set<Rating> ratings) {
+    this.ratings = ratings;
+  }
 
-    public void setReviews(Set<Review> reviews) {
-        this.reviews = reviews;
-    }
+  public Set<Review> getReviews() {
+    return reviews;
+  }
 
-    public Set<DiaryEntry> getDiaryEntries() {
-        return diaryEntries;
-    }
+  public void setReviews(Set<Review> reviews) {
+    this.reviews = reviews;
+  }
 
-    public void setDiaryEntries(Set<DiaryEntry> diaryEntries) {
-        this.diaryEntries = diaryEntries;
-    }
+  public Set<DiaryEntry> getDiaryEntries() {
+    return diaryEntries;
+  }
+
+  public void setDiaryEntries(Set<DiaryEntry> diaryEntries) {
+    this.diaryEntries = diaryEntries;
+  }
 }

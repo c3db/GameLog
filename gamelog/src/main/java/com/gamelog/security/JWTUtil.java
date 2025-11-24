@@ -13,25 +13,25 @@ import java.util.Date;
 
 @Component
 public class JWTUtil {
-    @Value("${jwt_secret}")
-    private String secret;
+  @Value("${jwt_secret}")
+  private String secret;
 
-    public String generateToken(String username) throws  IllegalArgumentException, JWTCreationException{
-        return JWT.create()
-                .withSubject("User Details")
-                .withClaim("username", username)
-                .withIssuedAt(new Date())
-                .withExpiresAt(new Date(System.currentTimeMillis() + 86400000))
-                .sign(Algorithm.HMAC256(secret));
-    }
+  public String generateToken(String username, Boolean isAdmin) throws IllegalArgumentException, JWTCreationException {
+    return JWT.create()
+        .withSubject("User Details")
+        .withClaim("username", username)
+        .withClaim("isAdmin", isAdmin)
+        .withIssuedAt(new Date())
+        .withExpiresAt(new Date(System.currentTimeMillis() + 86400000))
+        .sign(Algorithm.HMAC256(secret));
+  }
 
-    public String validateTokenAndRetrieveSubject(String token) throws JWTVerificationException{
-        JWTVerifier verifier = JWT.require(Algorithm.HMAC256(secret))
-                .withSubject("User Details")
-                .build();
+  public String validateTokenAndRetrieveSubject(String token) throws JWTVerificationException {
+    JWTVerifier verifier = JWT.require(Algorithm.HMAC256(secret))
+        .withSubject("User Details")
+        .build();
 
-
-        DecodedJWT jwt = verifier.verify(token);
-        return jwt.getClaim("username").asString();
-    }
+    DecodedJWT jwt = verifier.verify(token);
+    return jwt.getClaim("username").asString();
+  }
 }
