@@ -1,6 +1,6 @@
-import { SetStateAction, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
-import { Input, Button, Box, Alert, Typography } from '@mui/joy';
+import { useState } from "react";
+import { Link, useNavigate } from "react-router";
+import { TextField, Button, Box, Alert, Typography } from '@mui/material';
 import { Stack } from '@mui/system';
 
 const Register = () => {
@@ -12,7 +12,7 @@ const Register = () => {
 
   const handleRegister = async () => {
     try {
-      const response: Response = await fetch(`${process.env.REACT_APP_SERVER}/auth/register`, {
+      const response: Response = await fetch(`${import.meta.env.VITE_SERVER}/auth/register`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json'
@@ -39,22 +39,30 @@ const Register = () => {
   }
 
   return (
-    <Box>
+    <Box
+      sx={{
+        display: 'flex',
+        justifyContent: 'center',
+        alignItems: 'center',
+        height: '100vh',
+        width: '100vw',
+        position: 'relative'
+      }}>
       <Box
         sx={{ position: 'fixed', top: 16, left: '50%', transform: 'translateX(-50%)' }}>
-        {alertVisible && <Alert variant="solid" color='danger' size='lg'>{alertMessage}</Alert>}
+        {alertVisible && <Alert severity="error">{alertMessage}</Alert>}
       </Box>
       <Stack spacing={5}
         sx={{ '--hue': Math.min(password.length * 10, 120) }}>
         <h2>Register</h2>
         <Stack spacing={1}>
-          <Input placeholder='Username' size='lg' variant='outlined' sx={{ mb: 1 }} onChange={(e) => {
+          <TextField placeholder='Username' sx={{ mb: 1, input: { color: 'white' } }} onChange={(e) => {
             setUsername(e.target.value);
           }} />
-          <Input type="password" placeholder='Password' size='lg' variant='outlined' onChange={(e) => {
+          <TextField type="password" placeholder='Password' sx={{ mb: 1, input: { color: 'white' } }} onChange={(e) => {
             setPassword(e.target.value);
           }} />
-          <Typography level="body-xs" sx={{ alignSelf: 'flex-end', color: 'hsl(var(--hue) 90% 50%)' }}>
+          <Typography sx={{ alignSelf: 'flex-end', color: 'hsl(var(--hue) 90% 50%)' }}>
             {password.length > 0 && password.length < 3 && 'Very weak'}
             {password.length >= 3 && password.length < 8 && 'Weak'}
             {password.length >= 8 && password.length < 12 && 'Strong'}
@@ -62,7 +70,7 @@ const Register = () => {
           </Typography>
         </Stack>
         <Box>
-          <Button size='lg' variant='solid' sx={{ mr: 2 }} onClick={() => {
+          <Button variant='contained' sx={{ mr: 2 }} onClick={() => {
             handleRegister();
           }}>Register</Button>
           <Link to="/login" className='link'>

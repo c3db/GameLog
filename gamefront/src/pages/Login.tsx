@@ -1,6 +1,6 @@
-import { SetStateAction, useEffect, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
-import { Input, Button, Box, Alert } from '@mui/joy';
+import { useState } from "react";
+import { Link, useNavigate } from "react-router";
+import { TextField, Button, Box, Alert } from '@mui/material';
 import { Stack } from '@mui/system';
 
 const Login = () => {
@@ -12,7 +12,7 @@ const Login = () => {
 
   const handleLogin = async () => {
     try {
-      const response: Response = await fetch(`${process.env.REACT_APP_SERVER}/auth/login`, {
+      const response: Response = await fetch(`${import.meta.env.VITE_SERVER}/auth/login`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json'
@@ -28,14 +28,13 @@ const Login = () => {
       const data = await response.json();
       const token = data.token;
       localStorage.setItem('authKey', token);
-      navigate('/home');
+      navigate('/');
 
     } catch (error) {
       let errorMessage: string = "";
       if (error instanceof Error) {
         errorMessage = error.message;
       }
-      console.log(typeof errorMessage);
       setAlertMessage(errorMessage);
       setAlertVisible(true);
       setTimeout(() => setAlertVisible(false), 3000);
@@ -43,24 +42,32 @@ const Login = () => {
   };
 
   return (
-    <Box>
+    <Box
+      sx={{
+        display: 'flex',
+        justifyContent: 'center',
+        alignItems: 'center',
+        height: '100vh',
+        width: '100vw',
+        position: 'relative'
+      }}>
       <Box
         sx={{ position: 'fixed', top: 16, left: '50%', transform: 'translateX(-50%)' }}>
-        {alertVisible && <Alert variant="solid" color='danger' size='lg'>{alertMessage}</Alert>}
+        {alertVisible && <Alert severity="error">{alertMessage}</Alert>}
       </Box>
       <Stack spacing={5}
         sx={{ '--hue': Math.min(password.length * 10, 120) }}>
         <h2>Login</h2>
         <Stack spacing={1}>
-          <Input placeholder='Username' size='lg' variant='outlined' sx={{ mb: 1 }} onChange={(e) => {
+          <TextField placeholder='Username' sx={{ mb: 1, input: { color: 'white' } }} onChange={(e) => {
             setUsername(e.target.value);
           }} />
-          <Input type="password" placeholder='Password' size='lg' variant='outlined' onChange={(e) => {
+          <TextField type="password" placeholder='Password' sx={{ mb: 1, input: { color: 'white' } }} onChange={(e) => {
             setPassword(e.target.value);
           }} />
         </Stack>
         <Box>
-          <Button size='lg' variant='solid' sx={{ mr: 2 }} onClick={() => {
+          <Button variant='contained' sx={{ mr: 2 }} onClick={() => {
             handleLogin();
           }}>Login</Button>
           <Link to="/register" className='link'>
