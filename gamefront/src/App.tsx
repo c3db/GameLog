@@ -3,6 +3,7 @@ import { Routes, Route } from 'react-router';
 import Login from './pages/Login';
 import Register from './pages/Register';
 import Home from './pages/Home';
+import Search from './pages/Search.tsx'
 
 function App() {
   return (
@@ -12,6 +13,7 @@ function App() {
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
           <Route path="/" element={<Home />} />
+          <Route path="/search/:name" element={<Search />} />
         </Routes>
       </div>
     </div >

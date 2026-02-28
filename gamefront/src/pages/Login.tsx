@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { TextField, Button, Box, Alert } from '@mui/material';
-import { Stack } from '@mui/system';
+import Stack from '@mui/system/Stack';
 
 const Login = () => {
   const [username, setUsername] = useState("");
@@ -15,7 +15,7 @@ const Login = () => {
       const response: Response = await fetch(`${import.meta.env.VITE_SERVER}/auth/login`, {
         method: 'POST',
         headers: {
-          'Content-Type': 'application/json'
+          'Content-Type': 'application/json',
         },
         body: JSON.stringify({ username, password })
       });
