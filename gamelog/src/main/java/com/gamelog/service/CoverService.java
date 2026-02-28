@@ -32,8 +32,8 @@ public class CoverService{
     }
 
     @Cacheable(value = "covers", key = "#id")
-    public Set<CoverDTO> searchByGame(Long gameId){
-        return this.restClient.post().body(fields + "where game = " + gameId + ";")
+    public Set<CoverDTO> searchByGame(Long id){
+        return this.restClient.post().body(fields + "where game = " + id + ";")
                 .header("Client-ID", clientId)
                 .header("Authorization", "Bearer " + oAuthService.getToken())
                 .retrieve().body(new ParameterizedTypeReference<>() {});

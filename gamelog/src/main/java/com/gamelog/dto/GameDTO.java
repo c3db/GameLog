@@ -127,4 +127,21 @@ public class GameDTO implements Serializable {
     public void setSimilarGames(Set<Long> similarGames) {
         this.similarGames = similarGames;
     }
+
+    @Override
+    public String toString() {
+        return "GameDTO{" +
+                "id=" + id +
+                ", name='" + name + '\'' +
+                ", slug='" + slug + '\'' +
+                ", summary='" + summary + '\'' +
+                ", cover=" + cover +
+                ", firstReleaseDate=" + firstReleaseDate +
+                ", genres=" + genres +
+                ", platforms=" + platforms +
+                ", involvedCompanies=" + involvedCompanies +
+                ", dlcs=" + dlcs +
+                ", similarGames=" + similarGames +
+                '}';
+    }
 }

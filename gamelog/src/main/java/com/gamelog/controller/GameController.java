@@ -21,6 +21,7 @@ import org.springframework.lang.NonNull;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 
@@ -39,13 +40,18 @@ public class GameController {
     private UserRepository userRepository;
 
     @GetMapping
-    public Set<GameDTO> getGames(@RequestParam String name, @RequestParam int limit){
-        return gameService.searchByName(name, limit);
+    public List<GameDTO> getGames(@RequestParam String name, @RequestParam int limit, @RequestParam int offset){
+        return gameService.searchByName(name, limit, offset);
     }
 
     @GetMapping("/{gameId}")
-    public Set<GameDTO> getGameById(@PathVariable @NonNull Long gameId){
+    public GameDTO getGameById(@PathVariable @NonNull Long gameId){
         return gameService.searchById(gameId);
+    }
+
+    @GetMapping("/slug/{slug}")
+    public GameDTO getGameBySlug(@PathVariable @NonNull String slug){
+        return gameService.searchBySlug(slug);
     }
 
     @GetMapping("/{gameId}/gameLogs")
