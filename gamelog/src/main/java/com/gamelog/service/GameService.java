@@ -27,7 +27,7 @@ public class GameService {
           " genres, platforms, involved_companies, dlcs, similar_games;\n";
 
   public GameService(RestClient.Builder builder) {
-    this.restClient = builder.baseUrl("https://api.igdb.com/v3/games").build();
+    this.restClient = builder.baseUrl("https://api.igdb.com/v4/games").build();
   }
 
   private void storeSlug(GameDTO game){
@@ -60,6 +60,7 @@ public class GameService {
     }
     return games;
   }
+
   public GameDTO searchBySlug(String slug){
     Cache cache = cacheManager.getCache("slugs");
       if(cache != null){
