@@ -32,9 +32,9 @@ export default function GameCard({ game }: { game: Game | undefined }) {
         throw new Error(error.error);
       }
 
-      const data: Cover[] = await response.json();
+      const data: Cover = await response.json();
 
-      setCover(data[0]);
+      setCover(data);
     } catch (error) {
 
     }
