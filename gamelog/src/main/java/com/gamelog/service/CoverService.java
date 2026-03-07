@@ -8,6 +8,7 @@ import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClient;
 
+import java.util.Objects;
 import java.util.Set;
 
 @Service
@@ -24,11 +25,14 @@ public class CoverService{
     }
 
     @Cacheable(value = "covers", key = "#id")
-    public Set<CoverDTO> searchById(Long id){
-        return this.restClient.post().body(fields + "where id = " + id + ";")
-                .header("Client-ID", clientId)
-                .header("Authorization", "Bearer " + oAuthService.getToken())
-                .retrieve().body(new ParameterizedTypeReference<>() {});
+    public CoverDTO searchById(String id){
+        return Objects.requireNonNull(this.restClient.post().body(fields + "where id = " + id + ";")
+                        .header("Client-ID", clientId)
+                        .header("Authorization", "Bearer " + oAuthService.getToken())
+                        .retrieve().body(new ParameterizedTypeReference<Set<CoverDTO>>() {
+                        }))
+                .stream().findFirst()
+                .orElse(null);
     }
 
     @Cacheable(value = "covers", key = "#id")

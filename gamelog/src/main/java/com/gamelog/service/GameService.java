@@ -1,5 +1,6 @@
 package com.gamelog.service;
 
+import com.gamelog.dto.CoverDTO;
 import com.gamelog.dto.GameDTO;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
@@ -20,11 +21,14 @@ public class GameService {
   private OAuthService oAuthService;
   @Autowired
   private CacheManager cacheManager;
+  @Autowired
+  private CoverService coverService;
   @Value("${client_id}")
   private String clientId;
   private final RestClient restClient;
   private final String fields = "fields id, name, slug, summary, cover, first_release_date, artworks," +
           " genres, platforms, involved_companies, dlcs, similar_games;\n";
+  private final String ignore = "game_type != 1 & game_type != 2 & game_type != 3 & game_type != 5 & game_type != 7 & game_type != 14;";
 
   public GameService(RestClient.Builder builder) {
     this.restClient = builder.baseUrl("https://api.igdb.com/v4/games").build();
@@ -45,15 +49,15 @@ public class GameService {
   }
 
   public List<GameDTO> searchByName(String name, int limit, int offset) {
-    List<GameDTO> games = this.restClient.post().body(fields + "search \"" + name + "\";\n limit " + limit + ";\n offset " + offset + "; \n where game_type != 2;")
+    List<GameDTO> games = this.restClient.post().body(fields + "search \"" + name + "\";\n limit " + limit + ";\n offset " + offset + "; \n where " + ignore)
             .header("Client-ID", clientId)
             .header("Authorization", "Bearer " + oAuthService.getToken())
             .retrieve().body(new ParameterizedTypeReference<>() {
             });
 
     Cache cache = cacheManager.getCache("games");
-    if(cache != null && games != null){
-      for (GameDTO game : games){
+    if(cache != null && games != null) {
+      for (GameDTO game : games) {
         cache.put(game.getId(), game);
         storeSlug(game);
       }

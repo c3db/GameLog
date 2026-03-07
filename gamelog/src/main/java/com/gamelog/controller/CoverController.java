@@ -14,7 +14,7 @@ public class CoverController {
     private CoverService coverService;
 
     @GetMapping("/covers/{coverId}")
-    public Set<CoverDTO> getCoverbyId(@PathVariable Long coverId){
+    public CoverDTO getCoverById(@PathVariable  String coverId){
         return coverService.searchById(coverId);
     }
 

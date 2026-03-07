@@ -13,7 +13,7 @@ public class GameDTO implements Serializable {
     private String name;
     private String slug;
     private String summary;
-    private Long cover;
+    private String cover;
     private Long firstReleaseDate;
     private Set<Long> genres = new HashSet<>();
     private Set<Long> platforms = new HashSet<>();
@@ -24,7 +24,7 @@ public class GameDTO implements Serializable {
     public GameDTO() {
     }
 
-    public GameDTO(Long id, String name, String slug, String summary, Long cover,
+    public GameDTO(Long id, String name, String slug, String summary, String cover,
                    Long firstReleaseDate, Set<Long> genres, Set<Long> platforms,
                    Set<Long> involvedCompanies, Set<Long> dlcs, Set<Long> similarGames) {
         this.id = id;
@@ -72,11 +72,11 @@ public class GameDTO implements Serializable {
         this.summary = summary;
     }
 
-    public Long getCover() {
+    public String getCover() {
         return cover;
     }
 
-    public void setCover(Long cover) {
+    public void setCover(String cover) {
         this.cover = cover;
     }
 
