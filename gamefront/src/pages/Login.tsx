@@ -2,31 +2,28 @@ import { useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { TextField, Button, Box, Alert } from '@mui/material';
 import Stack from '@mui/system/Stack';
+import ApiClient from "../api/ApiClient";
+
+interface LoginResponse {
+  token: string;
+}
 
 const Login = () => {
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
+  const apiClient = new ApiClient(import.meta.env.VITE_SERVER, null);
   const [alertVisible, setAlertVisible] = useState(false);
   const [alertMessage, setAlertMessage] = useState("");
   const navigate = useNavigate();
 
   const handleLogin = async () => {
     try {
-      const response: Response = await fetch(`${import.meta.env.VITE_SERVER}/auth/login`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({ username, password })
-      });
+      const response: LoginResponse | null = await apiClient.apiPost<LoginResponse>("/auth/login", JSON.stringify({ username, password }));
 
-      if (!response.ok) {
-        const error = await response.json();
-        throw new Error(error.error);
-      }
+      if (!response)
+        throw new Error("Unable to login");
 
-      const data = await response.json();
-      const token = data.token;
+      const token = response.token;
       localStorage.setItem('authKey', token);
       navigate('/');
 
@@ -59,17 +56,16 @@ const Login = () => {
         sx={{ '--hue': Math.min(password.length * 10, 120) }}>
         <h2>Login</h2>
         <Stack spacing={1}>
-          <TextField placeholder='Username' sx={{ mb: 1, input: { color: 'white' } }} onChange={(e) => {
+          <TextField placeholder='Username' autoComplete="username" sx={{ mb: 1, input: { color: 'white' } }} onChange={(e) => {
             setUsername(e.target.value);
           }} />
-          <TextField type="password" placeholder='Password' sx={{ mb: 1, input: { color: 'white' } }} onChange={(e) => {
+          <TextField type="password" placeholder='Password' autoComplete="new-password" sx={{ mb: 1, input: { color: 'white' } }} onChange={(e) => {
             setPassword(e.target.value);
           }} />
         </Stack>
         <Box>
-          <Button variant='contained' sx={{ mr: 2 }} onClick={() => {
-            handleLogin();
-          }}>Login</Button>
+          <Button variant='contained' sx={{ mr: 2 }} onClick={handleLogin}
+          >Login</Button>
           <Link to="/register" className='link'>
             Don't have and account? Register
           </Link>

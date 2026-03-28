@@ -1,0 +1,55 @@
+class ApiClient {
+  url: string;
+  token: string | null;
+
+  constructor(url: string, token: string | null) {
+    this.url = url;
+    this.token = token;
+  }
+
+  async apiGet<T>(path: string, pathVariable: string | null, searchParams: URLSearchParams | null): Promise<T> {
+    var fetchUrl = this.url + path + (pathVariable ?? "");
+    if (searchParams != null) {
+      fetchUrl += "?" + searchParams.toString();
+    }
+    const response: Response = await fetch(fetchUrl, {
+      method: 'GET',
+      headers: {
+        'Authorization': 'Bearer ' + this.token,
+        'Content-Type': 'application/json'
+      }
+    });
+
+    if (!response.ok) {
+      const error = await response.json();
+      throw new Error(error.error);
+    }
+
+    let result: T = await response.json();
+    return result;
+  }
+
+  async apiPost<T>(path: string, body: BodyInit): Promise<T | null> {
+    const response: Response = await fetch(this.url + path, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: body,
+    });
+
+    if (!response.ok) {
+      const error = await response.json();
+      throw new Error(error.error);
+    }
+
+    const text = await response.text();
+    if (!text) {
+      return null;
+    }
+
+    return JSON.parse(text) as T;
+  }
+}
+
+export default ApiClient;

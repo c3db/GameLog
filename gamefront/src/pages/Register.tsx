@@ -2,28 +2,19 @@ import { useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { TextField, Button, Box, Alert, Typography } from '@mui/material';
 import { Stack } from '@mui/system';
+import ApiClient from "../api/ApiClient";
 
 const Register = () => {
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
+  const apiClient = new ApiClient(import.meta.env.VITE_SERVER, null);
   const [alertVisible, setAlertVisible] = useState(false);
   const [alertMessage, setAlertMessage] = useState("");
   const navigate = useNavigate();
 
   const handleRegister = async () => {
     try {
-      const response: Response = await fetch(`${import.meta.env.VITE_SERVER}/auth/register`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({ username, password })
-      });
-
-      if (!response.ok) {
-        const error = await response.json();
-        throw new Error(error.error);
-      }
+      await apiClient.apiPost("/auth/register", JSON.stringify({ username, password }));
 
       navigate('/login');
 
@@ -56,10 +47,10 @@ const Register = () => {
         sx={{ '--hue': Math.min(password.length * 10, 120) }}>
         <h2>Register</h2>
         <Stack spacing={1}>
-          <TextField placeholder='Username' sx={{ mb: 1, input: { color: 'white' } }} onChange={(e) => {
+          <TextField placeholder='Username' autoComplete="username" sx={{ mb: 1, input: { color: 'white' } }} onChange={(e) => {
             setUsername(e.target.value);
           }} />
-          <TextField type="password" placeholder='Password' sx={{ mb: 1, input: { color: 'white' } }} onChange={(e) => {
+          <TextField type="password" placeholder='Password' autoComplete="new-password" sx={{ mb: 1, input: { color: 'white' } }} onChange={(e) => {
             setPassword(e.target.value);
           }} />
           <Typography sx={{ alignSelf: 'flex-end', color: 'hsl(var(--hue) 90% 50%)' }}>
@@ -70,16 +61,15 @@ const Register = () => {
           </Typography>
         </Stack>
         <Box>
-          <Button variant='contained' sx={{ mr: 2 }} onClick={() => {
-            handleRegister();
-          }}>Register</Button>
+          <Button variant='contained' sx={{ mr: 2 }} onClick={handleRegister}
+          >Register</Button>
           <Link to="/login" className='link'>
             Already have an account? Login
           </Link>
         </Box>
 
-      </Stack>
-    </Box>
+      </Stack >
+    </Box >
   )
 }
 

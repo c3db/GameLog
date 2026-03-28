@@ -8,31 +8,20 @@ import type { Cover } from "../models/Cover";
 import Typography from '@mui/material/Typography';
 import CardActionArea from "@mui/material/CardActionArea";
 import { Link } from "react-router";
+import ApiClient from "../api/ApiClient";
 
 export default function GameCard({ game }: { game: Game | undefined }) {
   const search = "https://images.igdb.com/igdb/image/upload/t_cover_small/";
+  const token = localStorage.getItem("authKey");
+  const apiClient = new ApiClient(import.meta.env.VITE_SERVER, token ?? "");
   const [cover, setCover] = useState<Cover>();
 
   const getCover = async () => {
-    const token = localStorage.getItem("authKey");
     if (typeof game === "undefined") {
       return null;
     }
     try {
-      const response: Response = await fetch(`${import.meta.env.VITE_SERVER}/api/covers/` + game.cover, {
-        method: 'GET',
-        headers: {
-          'Authorization': 'Bearer ' + token,
-          'Content-Type': 'application/json'
-        }
-      });
-
-      if (!response.ok) {
-        const error = await response.json();
-        throw new Error(error.error);
-      }
-
-      const data: Cover = await response.json();
+      const data: Cover = await apiClient.apiGet<Cover>("/api/covers/", game.cover, null);
 
       setCover(data);
     } catch (error) {
@@ -51,13 +40,13 @@ export default function GameCard({ game }: { game: Game | undefined }) {
   }
 
   return (
-    <Card sx={{ display: 'flex', backgroundColor: 'inherit' }}>
+    <Card sx={{ display: 'flex', backgroundColor: 'inherit', }}>
       <CardMedia
         component="img"
         sx={{ width: 90, height: 120 }}
         image={search + cover?.image_id + ".webp"}
       />
-      <CardActionArea component={Link} to={"/game/" + game.slug} >
+      <CardActionArea component={Link} to={"/game/" + game.slug}>
         <Box sx={{ display: 'flex', flexDirection: 'column' }}>
           <Typography component="div" variant="h5" width={700} align="left" paddingLeft={'5%'} color="white">
             {game.name}
@@ -68,7 +57,7 @@ export default function GameCard({ game }: { game: Game | undefined }) {
             align="left"
             sx={{ color: 'grey', paddingLeft: '10%' }}
           >
-            {new Date(game.first_release_date).getFullYear()}
+            {new Date(game.first_release_date * 1000).getFullYear()}
           </Typography>
         </Box>
       </CardActionArea>
