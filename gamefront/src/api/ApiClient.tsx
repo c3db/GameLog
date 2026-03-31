@@ -8,7 +8,10 @@ class ApiClient {
   }
 
   async apiGet<T>(path: string, pathVariable: string | null, searchParams: URLSearchParams | null): Promise<T> {
-    var fetchUrl = this.url + path + (pathVariable ?? "");
+    var fetchUrl = this.url + path;
+    if (pathVariable) {
+      fetchUrl += '/' + pathVariable;
+    }
     if (searchParams != null) {
       fetchUrl += "?" + searchParams.toString();
     }

@@ -58,7 +58,7 @@ const Home = () => {
         setSearch(e.target.value);
       }} onKeyDown={(e) => {
         if (e.key == 'Enter') {
-          navigate('/search/' + search.replace('/ /g', '-'));
+          navigate('/search/' + search.replace(/ /g, '+'));
         }
       }} />
     </Box>

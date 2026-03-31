@@ -18,9 +18,9 @@ const GamePage = () => {
 
   const getData = async () => {
     try {
-      const game = await apiClient.apiGet<Game>("/api/games/slug/", slug.slug ?? null, null);
+      const game = await apiClient.apiGet<Game>("/api/games/slug", slug.slug ?? null, null);
       setGame(game);
-      const cover = await apiClient.apiGet<Cover>("/api/covers/", game.cover, null);
+      const cover = await apiClient.apiGet<Cover>("/api/covers", game.cover, null);
       setCover(cover);
     } catch (error) {
 
@@ -51,7 +51,7 @@ const GamePage = () => {
           style={{ display: 'block' }} />
       </Paper>
       <Stack alignItems={"start"}>
-        <Typography variant="h2">
+        <Typography variant="h2" width={'50vw'} textAlign={"start"}>
           {game?.name ?? "Game not found"}
         </Typography>
         <Typography variant="body1">

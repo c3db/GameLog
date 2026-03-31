@@ -21,7 +21,7 @@ const Search = () => {
   const handleSearch = async () => {
     try {
       const responseGames = await apiClient.apiGet<Game[]>("/api/games", null, new URLSearchParams({
-        name: search.name ?? "",
+        name: search.name?.replace("+", " ") ?? "",
         limit: limit.toString(),
         offset: offset.toString(),
       }))

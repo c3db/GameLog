@@ -21,7 +21,7 @@ export default function GameCard({ game }: { game: Game | undefined }) {
       return null;
     }
     try {
-      const data: Cover = await apiClient.apiGet<Cover>("/api/covers/", game.cover, null);
+      const data: Cover = await apiClient.apiGet<Cover>("/api/covers", game.cover, null);
 
       setCover(data);
     } catch (error) {
