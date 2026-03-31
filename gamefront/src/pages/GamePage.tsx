@@ -6,7 +6,7 @@ import { useParams } from "react-router";
 import type { Game } from "../models/Game";
 import type { Cover } from "../models/Cover";
 import ApiClient from "../api/ApiClient";
-import { Typography } from "@mui/material";
+import { Stack, Typography } from "@mui/material";
 
 const GamePage = () => {
   const slug = useParams();
@@ -27,6 +27,13 @@ const GamePage = () => {
     }
   }
 
+  function getReleaseDate(): Date {
+    if (!game?.first_release_date) {
+      return new Date();
+    }
+    return new Date(game.first_release_date * 1000);
+  }
+
   useEffect(() => {
     getData();
   }, [slug])
@@ -34,18 +41,24 @@ const GamePage = () => {
   return (
     <Grid
       container
+      spacing={5}
       direction="row"
       sx={{
-        justifyContent: "center",
-        alignItems: "center",
+        paddingLeft: 25,
       }}>
       <Paper elevation={0}>
-        <img src={url + cover?.image_id + ".webp"} />
+        <img src={`${url}${cover?.image_id}.webp`}
+          style={{ display: 'block' }} />
       </Paper>
-      <Typography variant="h2">
-        {game?.name ?? "Game not found"}
-      </Typography>
-    </Grid>
+      <Stack alignItems={"start"}>
+        <Typography variant="h2">
+          {game?.name ?? "Game not found"}
+        </Typography>
+        <Typography variant="body1">
+          {getReleaseDate().getFullYear().toString()}
+        </Typography>
+      </Stack>
+    </Grid >
   )
 }
 

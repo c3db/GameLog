@@ -40,7 +40,7 @@ export default function GameCard({ game }: { game: Game | undefined }) {
   }
 
   return (
-    <Card sx={{ display: 'flex', backgroundColor: 'inherit', }}>
+    <Card sx={{ display: 'flex', backgroundColor: 'inherit' }}>
       <CardMedia
         component="img"
         sx={{ width: 90, height: 120 }}
@@ -48,7 +48,7 @@ export default function GameCard({ game }: { game: Game | undefined }) {
       />
       <CardActionArea component={Link} to={"/game/" + game.slug}>
         <Box sx={{ display: 'flex', flexDirection: 'column' }}>
-          <Typography component="div" variant="h5" width={700} align="left" paddingLeft={'5%'} color="white">
+          <Typography component="div" variant="h5" align="left" paddingLeft={'5%'} color="white">
             {game.name}
           </Typography>
           <Typography

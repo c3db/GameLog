@@ -50,7 +50,7 @@ const Home = () => {
         display: 'flex',
         justifyContent: 'center',
         alignItems: 'center',
-        height: '100vh',
+        minHeight: '100vh',
         width: '100vw',
         position: 'relative'
       }}>
@@ -58,7 +58,7 @@ const Home = () => {
         setSearch(e.target.value);
       }} onKeyDown={(e) => {
         if (e.key == 'Enter') {
-          navigate('/search/' + search);
+          navigate('/search/' + search.replace('/ /g', '-'));
         }
       }} />
     </Box>

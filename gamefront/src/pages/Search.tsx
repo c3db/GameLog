@@ -37,18 +37,16 @@ const Search = () => {
       sx={{
         display: 'flex',
         justifyContent: 'center',
-        alignItems: 'flex-start',
-        height: '100vh',
-        width: '100vw',
-        position: 'relative',
-        paddingTop: '10%'
+        alignItems: 'center',
+        minHeight: '100vh',
+        pt: 8,
       }}>
       <Stack
         direction="column"
         spacing={2}
         sx={{
-          justifyContent: "flex-start",
-          alignItems: "flex-start",
+          width: 700,
+          maxWidth: '100%',
         }}>
         {games.map((game) => (
           <GameCard key={game.id} game={game} />
@@ -58,4 +56,4 @@ const Search = () => {
   )
 }
 
-export default Search;
+export default Search
