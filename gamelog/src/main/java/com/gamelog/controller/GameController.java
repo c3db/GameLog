@@ -54,21 +54,6 @@ public class GameController {
         return gameService.searchBySlug(slug);
     }
 
-    @GetMapping("/{gameId}/gameLogs")
-    public GameLogDTO getGameLog(@PathVariable @NonNull Long gameId){
-        String username = SecurityContextHolder.getContext().getAuthentication().getPrincipal().toString();
-
-        Optional<User> userOptional = userRepository.findByUsername(username);
-        if(userOptional.isEmpty()){
-            throw new GenericNotFoundException("User not found.");
-        }
-        User user = userOptional.get();
-        Optional<GameStatus> gameStatusOptional = gameStatusRepository.findByUserIdAndGameId(user.getId(), gameId);
-        Optional<Rating> ratingOptional = ratingRepository.findByUserIdAndGameId(user.getId(), gameId);
-
-        return new GameLogDTO(gameStatusOptional.get().getStatus(), ratingOptional.get().getRating());
-    }
-
     @GetMapping("/{gameId}/reviews")
     public Page<ReviewDTO> getGameReviews(@PathVariable @NonNull Long gameId, Pageable pageable) {
         return reviewRepository.findByGameId(gameId, pageable);
