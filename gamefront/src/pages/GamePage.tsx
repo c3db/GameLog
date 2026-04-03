@@ -5,8 +5,9 @@ import { useEffect, useState } from "react";
 import { useParams } from "react-router";
 import type { Game } from "../models/Game";
 import type { Cover } from "../models/Cover";
+import type { Platform } from "../models/Platform";
 import ApiClient from "../api/ApiClient";
-import { Stack, Typography } from "@mui/material";
+import { Button, Stack, Typography } from "@mui/material";
 
 const GamePage = () => {
   const slug = useParams();
@@ -14,14 +15,24 @@ const GamePage = () => {
   const apiClient = new ApiClient(import.meta.env.VITE_SERVER, token ?? "");
   const url = "https://images.igdb.com/igdb/image/upload/t_cover_big/";
   const [game, setGame] = useState<Game>();
+  const [platformList, setPlatforms] = useState<Platform[]>();
   const [cover, setCover] = useState<Cover>();
 
   const getData = async () => {
     try {
       const game = await apiClient.apiGet<Game>("/api/games/slug", slug.slug ?? null, null);
       setGame(game);
-      const cover = await apiClient.apiGet<Cover>("/api/covers", game.cover, null);
+      const coverPromise = apiClient.apiGet<Cover>("/api/covers", game.cover, null);
+      const platformListPromise = game.platforms.map((p: any) =>
+        apiClient.apiGet<Platform>("/api/platforms", p.toString(), null)
+      );
+
+      const [cover, platformList] = await Promise.all([
+        coverPromise,
+        Promise.all(platformListPromise),])
+
       setCover(cover);
+      setPlatforms(platformList);
     } catch (error) {
 
     }
@@ -32,6 +43,18 @@ const GamePage = () => {
       return new Date();
     }
     return new Date(game.first_release_date * 1000);
+  }
+
+  function getPlatforms(): string {
+    let result = '';
+    if (!platformList) {
+      return result;
+    }
+    for (let platform of platformList) {
+
+      result += ' | ' + platform.abbreviation;
+    }
+    return result;
   }
 
   useEffect(() => {
@@ -46,16 +69,19 @@ const GamePage = () => {
       sx={{
         paddingLeft: 25,
       }}>
-      <Paper elevation={0}>
+      <Paper elevation={0} sx={{ backgroundColor: 'inherit' }}>
         <img src={`${url}${cover?.image_id}.webp`}
           style={{ display: 'block' }} />
       </Paper>
       <Stack alignItems={"start"}>
-        <Typography variant="h2" width={'50vw'} textAlign={"start"}>
+        <Typography variant="h2" width={'40vw'} textAlign={'start'}>
           {game?.name ?? "Game not found"}
         </Typography>
         <Typography variant="body1">
-          {getReleaseDate().getFullYear().toString()}
+          {getReleaseDate().getFullYear().toString()} {getPlatforms()}
+        </Typography>
+        <Typography variant="body1" width={'40vw'} textAlign={'start'} paddingTop={2}>
+          {game?.summary}
         </Typography>
       </Stack>
     </Grid >

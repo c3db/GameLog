@@ -1,6 +1,5 @@
 import Card from "@mui/material/Card";
 import Box from '@mui/material/Box';
-import CardContent from '@mui/material/CardContent';
 import CardMedia from '@mui/material/CardMedia';
 import type { Game } from "../models/Game";
 import { useEffect, useState } from "react";
