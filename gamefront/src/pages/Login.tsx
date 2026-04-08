@@ -64,8 +64,9 @@ const Login = () => {
           }} />
         </Stack>
         <Box>
-          <Button variant='contained' sx={{ mr: 2 }} onClick={handleLogin}
-          >Login</Button>
+          <Button variant='contained' sx={{ mr: 2 }} onClick={handleLogin}>
+            Login
+          </Button>
           <Link to="/register" className='link'>
             Don't have and account? Register
           </Link>

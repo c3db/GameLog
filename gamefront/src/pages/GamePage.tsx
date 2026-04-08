@@ -8,6 +8,7 @@ import type { Cover } from "../models/Cover";
 import type { Platform } from "../models/Platform";
 import ApiClient from "../api/ApiClient";
 import { Button, Stack, Typography } from "@mui/material";
+import GameLogCard from "../components/GameLogCard";
 
 const GamePage = () => {
   const slug = useParams();
@@ -67,7 +68,7 @@ const GamePage = () => {
       spacing={5}
       direction="row"
       sx={{
-        paddingLeft: 25,
+        paddingLeft: 5,
       }}>
       <Paper elevation={0} sx={{ backgroundColor: 'inherit' }}>
         <img src={`${url}${cover?.image_id}.webp`}
@@ -84,6 +85,9 @@ const GamePage = () => {
           {game?.summary}
         </Typography>
       </Stack>
+      <Box sx={{ width: '20vw', height: '40vh', display: 'flex' }}>
+        <GameLogCard key={game?.id} game={game}></GameLogCard>
+      </Box>
     </Grid >
   )
 }

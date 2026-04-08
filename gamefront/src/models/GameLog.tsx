@@ -1,11 +1,29 @@
-import { GameStatusTypes } from "./GameStatusTypes";
+import { GameStatusTypes, type GameStatus } from "./GameStatusTypes";
 
 export class GameLog {
-  gameStatus: typeof GameStatusTypes[keyof typeof GameStatusTypes];
+  gameStatusType: GameStatus;
   rating: number;
 
-  constructor(gameStatus: typeof GameStatusTypes[keyof typeof GameStatusTypes], rating: number) {
-    this.gameStatus = gameStatus;
+  constructor(gameStatus?: GameStatus, rating?: number) {
+    if (!gameStatus) {
+      this.gameStatusType = GameStatusTypes.NOT_PLAYED;
+    } else {
+
+      this.gameStatusType = gameStatus;
+    }
+    if (!rating) {
+      this.rating = 0;
+    } else {
+
+      this.rating = rating;
+    }
+  }
+
+  setGameStatusType(gameStatus: GameStatus) {
+    this.gameStatusType = gameStatus;
+  }
+
+  setRating(rating: number) {
     this.rating = rating;
   }
 }

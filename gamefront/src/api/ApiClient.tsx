@@ -33,11 +33,22 @@ class ApiClient {
   }
 
   async apiPost<T>(path: string, body: BodyInit): Promise<T | null> {
+    let headers;
+    if (this.token) {
+      headers = new Headers({
+        'Authorization': 'Bearer ' + this.token,
+        'Content-Type': 'application/json',
+
+      })
+    } else {
+      headers = new Headers({
+        'Content-Type': 'application/json',
+      })
+    }
+
     const response: Response = await fetch(this.url + path, {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
+      headers: headers,
       body: body,
     });
 
