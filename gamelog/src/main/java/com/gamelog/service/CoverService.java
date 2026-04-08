@@ -40,7 +40,7 @@ public class CoverService{
         return this.restClient.post().body(fields + "where game = " + id + ";")
                 .header("Client-ID", clientId)
                 .header("Authorization", "Bearer " + oAuthService.getToken())
-                .retrieve().body(new ParameterizedTypeReference<>() {});
+                .retrieve().body(new ParameterizedTypeReference<Set<CoverDTO>>() {});
     }
 
 }
