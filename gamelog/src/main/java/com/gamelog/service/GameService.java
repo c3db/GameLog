@@ -28,7 +28,7 @@ public class GameService {
   private final RestClient restClient;
   private final String fields = "fields id, name, slug, summary, cover, first_release_date, artworks," +
           " genres, platforms, involved_companies, dlcs, similar_games;\n";
-  private final String ignore = "game_type != 1 & game_type != 2 & game_type != 3 & game_type != 5 & game_type != 7 & game_type != 14;";
+  private final String ignore = "game_type != 1 & game_type != 2 & game_type != 3 & game_type != 5 & game_type != 7 & game_type != 13 & game_type != 14;";
 
   public GameService(RestClient.Builder builder) {
     this.restClient = builder.baseUrl("https://api.igdb.com/v4/games").build();
