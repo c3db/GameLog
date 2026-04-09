@@ -7,8 +7,8 @@ import type { Game } from "../models/Game";
 import type { Cover } from "../models/Cover";
 import type { Platform } from "../models/Platform";
 import ApiClient from "../api/ApiClient";
-import { Button, Stack, Typography } from "@mui/material";
 import GameLogCard from "../components/GameLogCard";
+import { Stack, Typography } from "@mui/material";
 
 const GamePage = () => {
   const slug = useParams();
@@ -39,11 +39,11 @@ const GamePage = () => {
     }
   }
 
-  function getReleaseDate(): Date {
-    if (!game?.first_release_date) {
-      return new Date();
+  function getReleaseYear(): string {
+    if (game?.first_release_date) {
+      return new Date(game.first_release_date * 1000).getFullYear().toString();
     }
-    return new Date(game.first_release_date * 1000);
+    return "-";
   }
 
   function getPlatforms(): string {
@@ -74,14 +74,14 @@ const GamePage = () => {
         <img src={`${url}${cover?.image_id}.webp`}
           style={{ display: 'block' }} />
       </Paper>
-      <Stack alignItems={"start"}>
-        <Typography variant="h2" width={'40vw'} textAlign={'start'}>
+      <Stack sx={{ alignItems: "flex-start" }}>
+        <Typography sx={{ variant: "h2", width: '40vw', textAlign: 'start' }}>
           {game?.name ?? "Game not found"}
         </Typography>
         <Typography variant="body1">
-          {getReleaseDate().getFullYear().toString()} {getPlatforms()}
+          {getReleaseYear()} {getPlatforms()}
         </Typography>
-        <Typography variant="body1" width={'40vw'} textAlign={'start'} paddingTop={2}>
+        <Typography variant="body1" sx={{ width: '40vw', textAlign: 'start', paddingTop: 2 }}>
           {game?.summary}
         </Typography>
       </Stack>

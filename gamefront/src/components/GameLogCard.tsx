@@ -4,10 +4,13 @@ import type { Game } from "../models/Game";
 import { GameLog } from "../models/GameLog";
 import { Box, Button, Card, MenuItem, Rating, Select, Typography, type SelectChangeEvent } from "@mui/material";
 import { GameStatusTypes, type GameStatus, GameStatusLabels } from "../models/GameStatusTypes";
+import type { RatingStats } from "../models/RatingStats";
+import MenuProps from "@mui/material/Menu";
+import StarIcon from '@mui/icons-material/Star';
 
 const ITEM_HEIGHT = 48;
 const ITEM_PADDING_TOP = 8;
-const MenuProps = {
+const menuProps: Partial<typeof MenuProps> = {
   PaperProps: {
     style: {
       maxHeight: ITEM_HEIGHT * 4.5 + ITEM_PADDING_TOP,
@@ -22,18 +25,22 @@ export default function GameLogCard({ game }: { game: Game | undefined }) {
   const token = localStorage.getItem("authKey");
   const apiClient = new ApiClient(import.meta.env.VITE_SERVER, token ?? "");
   const [gameLog, setGameLog] = useState<GameLog>(new GameLog());
+  const [ratingStats, setRatingStats] = useState<RatingStats>();
 
   const getData = async () => {
     if (typeof game === "undefined") {
       return null;
     }
     try {
-      const gameLogReceived: GameLog = await apiClient.apiGet<GameLog>("/api/gameLogs", game.id.toString(), null);
+      const gameLogPromise = apiClient.apiGet<GameLog>("/api/gameLogs", game.id.toString(), null);
+      const ratingPromise = apiClient.apiGet<RatingStats>("/api/games/" + game.id + "/ratings", null, null);
 
-      //      const gamelogReceived: GameLog = await Promise.all([
-      //        gameLogPromise
-      //      ])
-      setGameLog(gameLogReceived);
+      const [gamelogReceived, ratingStats] = await Promise.all([
+        gameLogPromise,
+        ratingPromise
+      ])
+      setGameLog(gamelogReceived);
+      setRatingStats(ratingStats);
     } catch (error) {
 
     }
@@ -49,6 +56,10 @@ export default function GameLogCard({ game }: { game: Game | undefined }) {
 
   const handleSave = async () => {
     try {
+      if (gameLog.gameStatusType == GameStatusTypes.NOT_PLAYED) {
+        gameLog.setRating(0);
+        setGameLog(new GameLog(gameLog.gameStatusType, gameLog.rating));
+      }
       await apiClient.apiPost<JSON>("/api/gameLogs", JSON.stringify({ gameId: game?.id, gameStatusType: gameLog.gameStatusType, rating: gameLog.rating }));
     } catch (error) {
     }
@@ -62,18 +73,17 @@ export default function GameLogCard({ game }: { game: Game | undefined }) {
     <Card sx={{ backgroundColor: 'inherit', height: '100%', width: '100%' }}>
       <Box sx={{ display: 'flex', flexDirection: 'row', width: '100%', height: '20%' }}>
         <Box
-          sx={{ display: 'flex' }}>
+          sx={{ display: 'flex', width: '100%' }}>
           <Select
             value={gameLog?.gameStatusType ?? GameStatusTypes.NOT_PLAYED}
             onChange={handleChange}
-            MenuProps={MenuProps}
-            sx={{ color: 'white' }}
+            MenuProps={menuProps}
+            sx={{ color: 'white', width: '100%' }}
             renderValue={(selected) => (
-              <Box>
-                <Typography sx={{ whiteSpace: 'normal' }}> {GameStatusLabels[selected]} </Typography>
+              <Box sx={{ width: '100%' }}>
+                <Typography sx={{ whiteSpace: 'normal', width: '100%' }}> {GameStatusLabels[selected]} </Typography>
               </Box>
-            )}
-          >
+            )}>
             {(Object.keys(GameStatusTypes) as Array<GameStatus>).map((statusType) => (
               <MenuItem
                 sx={{ backgroundColor: '#283044' }}
@@ -92,6 +102,11 @@ export default function GameLogCard({ game }: { game: Game | undefined }) {
               handleRatingChange(newValue);
             }}></Rating>
         </Box>
+      </Box>
+      <Box>
+        <Typography sx={{ color: 'white' }}>
+          {ratingStats?.average} <StarIcon /> {ratingStats?.count}
+        </Typography>
       </Box>
       <Button fullWidth variant="contained" onClick={handleSave}>
         Save

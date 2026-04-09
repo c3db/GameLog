@@ -38,6 +38,13 @@ export default function GameCard({ game }: { game: Game | undefined }) {
     )
   }
 
+  function getReleaseYear(): string {
+    if (game?.first_release_date) {
+      return new Date(game.first_release_date * 1000).getFullYear().toString();
+    }
+    return "-";
+  }
+
   return (
     <Card sx={{ display: 'flex', backgroundColor: 'inherit' }}>
       <CardMedia
@@ -47,16 +54,15 @@ export default function GameCard({ game }: { game: Game | undefined }) {
       />
       <CardActionArea component={Link} to={"/game/" + game.slug}>
         <Box sx={{ display: 'flex', flexDirection: 'column' }}>
-          <Typography component="div" variant="h5" align="left" paddingLeft={'5%'} color="white">
+          <Typography component="div" variant="h5" sx={{ display: 'flex', align: "left", paddingLeft: '5%', color: "white" }}>
             {game.name}
           </Typography>
           <Typography
             variant="subtitle1"
             component="div"
-            align="left"
-            sx={{ color: 'grey', paddingLeft: '10%' }}
+            sx={{ display: 'flex', align: 'left', color: 'grey', paddingLeft: '10%' }}
           >
-            {new Date(game.first_release_date * 1000).getFullYear()}
+            {getReleaseYear()}
           </Typography>
         </Box>
       </CardActionArea>
