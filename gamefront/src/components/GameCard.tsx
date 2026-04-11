@@ -10,7 +10,7 @@ import { Link } from "react-router";
 import ApiClient from "../api/ApiClient";
 
 export default function GameCard({ game }: { game: Game | undefined }) {
-  const search = "https://images.igdb.com/igdb/image/upload/t_cover_small/";
+  const coverURL = "https://images.igdb.com/igdb/image/upload/t_cover_small/";
   const token = localStorage.getItem("authKey");
   const apiClient = new ApiClient(import.meta.env.VITE_SERVER, token ?? "");
   const [cover, setCover] = useState<Cover>();
@@ -50,7 +50,7 @@ export default function GameCard({ game }: { game: Game | undefined }) {
       <CardMedia
         component="img"
         sx={{ width: 90, height: 120 }}
-        image={search + cover?.image_id + ".webp"}
+        image={coverURL + cover?.image_id + ".webp"}
       />
       <CardActionArea component={Link} to={"/game/" + game.slug}>
         <Box sx={{ display: 'flex', flexDirection: 'column' }}>

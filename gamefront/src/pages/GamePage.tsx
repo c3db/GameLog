@@ -86,7 +86,7 @@ const GamePage = () => {
         </Typography>
       </Stack>
       <Box sx={{ width: '20vw', height: '40vh', display: 'flex' }}>
-        <GameLogCard key={game?.id} game={game}></GameLogCard>
+        <GameLogCard key={game?.id} game={game} cover={cover}></GameLogCard>
       </Box>
     </Grid >
   )
