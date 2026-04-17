@@ -68,6 +68,8 @@ const GamePage = () => {
       spacing={5}
       direction="row"
       sx={{
+        alignItems: "center",
+        justifyContent: "center",
         paddingLeft: 5,
       }}>
       <Paper elevation={0} sx={{ backgroundColor: 'inherit' }}>
@@ -85,7 +87,7 @@ const GamePage = () => {
           {game?.summary}
         </Typography>
       </Stack>
-      <Box sx={{ width: '20vw', height: '40vh', display: 'flex' }}>
+      <Box sx={{ width: '300px', height: '400px', display: 'flex' }}>
         <GameLogCard key={game?.id} game={game} cover={cover}></GameLogCard>
       </Box>
     </Grid >
