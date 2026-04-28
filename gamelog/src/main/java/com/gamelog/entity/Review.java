@@ -2,6 +2,7 @@ package com.gamelog.entity;
 
 import com.gamelog.dto.ReviewForm;
 import jakarta.persistence.*;
+import org.springframework.cglib.core.Local;
 
 import java.time.LocalDate;
 
@@ -18,7 +19,10 @@ public class Review {
     private Long gameId;
     @Column(name = "review", nullable = false)
     private String review;
+    @Column(name = "rating", nullable = true)
+    private Integer rating;
     @Column(name = "date", nullable = false)
+
     private LocalDate date;
 
     public Review() {
@@ -31,10 +35,23 @@ public class Review {
         this.date = LocalDate.now();
     }
 
+    public Review(User user, Long gameId, String review, Integer rating, LocalDate date) {
+        this.user = user;
+        this.gameId = gameId;
+        this.review = review;
+        if(rating > 5 || rating < 0){
+            this.rating = 0;
+        }else{
+            this.rating = rating;
+        }
+        this.date = date;
+    }
+
     public Review(ReviewForm reviewForm, User user) {
         this.user = user;
         this.gameId = reviewForm.getGameId();
         this.review = reviewForm.getReview();
+        this.rating = reviewForm.getRating();
         this.date = LocalDate.now();
     }
 
@@ -68,6 +85,14 @@ public class Review {
 
     public void setReview(String review) {
         this.review = review;
+    }
+
+    public Integer getRating() {
+        return rating;
+    }
+
+    public void setRating(Integer rating) {
+        this.rating = rating;
     }
 
     public LocalDate getDate() {

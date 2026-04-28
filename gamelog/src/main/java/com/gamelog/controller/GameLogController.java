@@ -9,6 +9,7 @@ import com.gamelog.exception.GenericNotFoundException;
 import com.gamelog.repository.GameStatusRepository;
 import com.gamelog.repository.RatingRepository;
 import com.gamelog.repository.UserRepository;
+import org.apache.coyote.Response;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.lang.NonNull;
@@ -30,7 +31,7 @@ public class GameLogController {
     private UserRepository userRepository;
 
     @GetMapping("/{gameId}")
-    public GameLogDTO getGameLog(@PathVariable @NonNull Long gameId){
+    public ResponseEntity<GameLogDTO> getGameLog(@PathVariable @NonNull Long gameId){
         String username = SecurityContextHolder.getContext().getAuthentication().getPrincipal().toString();
 
         Optional<User> userOptional = userRepository.findByUsername(username);
@@ -41,7 +42,12 @@ public class GameLogController {
         Optional<GameStatus> gameStatusOptional = gameStatusRepository.findByUserIdAndGameId(user.getId(), gameId);
         Optional<Rating> ratingOptional = ratingRepository.findByUserIdAndGameId(user.getId(), gameId);
 
-        return new GameLogDTO(gameStatusOptional.get().getStatus(), ratingOptional.get().getRating());
+        if(gameStatusOptional.isEmpty() || ratingOptional.isEmpty()){
+            return ResponseEntity.noContent().build();
+        }
+
+        GameLogDTO gameLog = new GameLogDTO(gameStatusOptional.get().getStatus(), ratingOptional.get().getRating());
+        return ResponseEntity.ok(gameLog);
     }
 
     @PostMapping

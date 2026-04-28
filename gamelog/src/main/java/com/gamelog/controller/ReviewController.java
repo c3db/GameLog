@@ -16,12 +16,13 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.util.UriComponentsBuilder;
 
 import java.net.URI;
-import java.util.*;
-import java.util.stream.Collectors;
+import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
 
 
 @RestController
-@RequestMapping("/api")
+@RequestMapping("/api/reviews")
 public class ReviewController {
     @Autowired
     private ReviewRepository reviewRepository;
@@ -29,7 +30,7 @@ public class ReviewController {
     @Autowired
     private UserRepository userRepository;
 
-    @PostMapping("/reviews")
+    @PostMapping()
     public ResponseEntity<?> createReview(@RequestBody ReviewForm reviewForm){
         String username = SecurityContextHolder.getContext().getAuthentication().getName();
 
@@ -47,7 +48,7 @@ public class ReviewController {
         return ResponseEntity.created(location).build();
     }
 
-    @GetMapping("/reviews/{reviewId}")
+    @GetMapping("/{reviewId}")
     public ReviewDTO getReview(@PathVariable Long reviewId){
         Optional<Review> reviewOptional = reviewRepository.findById(reviewId);
         if(reviewOptional.isEmpty()){
@@ -57,7 +58,20 @@ public class ReviewController {
         return new ReviewDTO(reviewOptional.get());
     }
 
-    @PatchMapping("/reviews/{reviewId}")
+    @GetMapping("/game/{gameId}")
+    public List<ReviewDTO> getUserReviews(@PathVariable Long gameId){
+        String username = SecurityContextHolder.getContext().getAuthentication().getPrincipal().toString();
+
+        Optional<User> userOptional = userRepository.findByUsername(username);
+        if(userOptional.isEmpty()){
+            throw new GenericNotFoundException("User not found.");
+        }
+        User user = userOptional.get();
+
+        return reviewRepository.findByUserIdAndGameId(user.getId(), gameId);
+    }
+
+    @PatchMapping("/{reviewId}")
     public ResponseEntity<?> updateReview(@PathVariable @NonNull Long reviewId, @RequestBody ReviewForm reviewForm){
         Optional<Review> reviewOptional = reviewRepository.findById(reviewId);
         if(reviewOptional.isEmpty()){
@@ -74,7 +88,7 @@ public class ReviewController {
         return ResponseEntity.status(HttpStatus.NO_CONTENT).header("Location", String.valueOf(location)).build();
     }
 
-    @DeleteMapping("/reviews/{reviewId}")
+    @DeleteMapping("/{reviewId}")
     public ResponseEntity<?> deleteReview(@PathVariable @NonNull Long reviewId){
         Optional<Review> reviewOptional = reviewRepository.findById(reviewId);
         if(reviewOptional.isEmpty()){

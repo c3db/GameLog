@@ -9,13 +9,15 @@ public class ReviewDTO {
     private String review;
     private Long gameId;
     private Long userId;
+    private Integer rating;
     private LocalDate date;
 
-    public ReviewDTO(Long id, Long userId, String review, Long gameId, LocalDate date) {
+    public ReviewDTO(Long id, Long userId, String review, Long gameId, Integer rating, LocalDate date) {
         this.id = id;
         this.userId = userId;
         this.review = review;
         this.gameId = gameId;
+        this.rating = rating;
         this.date = date;
     }
 
@@ -24,6 +26,7 @@ public class ReviewDTO {
         this.review = review.getReview();
         this.gameId = review.getGameId();
         this.userId = review.getUser().getId();
+        this.rating = review.getRating();
         this.date = review.getDate();
     }
 
@@ -57,6 +60,14 @@ public class ReviewDTO {
 
     public void setUserId(Long userId) {
         this.userId = userId;
+    }
+
+    public Integer getRating() {
+        return rating;
+    }
+
+    public void setRating(Integer rating) {
+        this.rating = rating;
     }
 
     public LocalDate getDate() {

@@ -1,6 +1,8 @@
 package com.gamelog.dto;
 
 import com.gamelog.entity.DiaryEntry;
+import com.gamelog.entity.GameStatus;
+import com.gamelog.entity.GameStatusTypes;
 
 import java.time.LocalDate;
 
@@ -9,13 +11,15 @@ public class DiaryEntryDTO {
     private Long userId;
     private Long gameId;
     private Integer rating;
+    private GameStatusTypes gameStatus;
     private LocalDate date;
 
-    public DiaryEntryDTO(Long id, Long userId, Long gameId, Integer rating, LocalDate date) {
+    public DiaryEntryDTO(Long id, Long userId, Long gameId, Integer rating, GameStatusTypes gameStatus, LocalDate date) {
         this.id = id;
         this.userId = userId;
         this.gameId = gameId;
         this.rating = rating;
+        this.gameStatus = gameStatus;
         this.date = date;
     }
 
@@ -24,6 +28,7 @@ public class DiaryEntryDTO {
         this.userId = entry.getUser().getId();
         this.gameId = entry.getGameId();
         this.rating = entry.getRating();
+        this.gameStatus = entry.getGameStatus();
         this.date = entry.getDate();
     }
 
@@ -57,6 +62,14 @@ public class DiaryEntryDTO {
 
     public void setRating(Integer rating) {
         this.rating = rating;
+    }
+
+    public GameStatusTypes getGameStatus() {
+        return gameStatus;
+    }
+
+    public void setGameStatus(GameStatusTypes gameStatus) {
+        this.gameStatus = gameStatus;
     }
 
     public LocalDate getDate() {

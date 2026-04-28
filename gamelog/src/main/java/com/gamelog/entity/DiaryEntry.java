@@ -19,16 +19,19 @@ public class DiaryEntry {
     private Long gameId;
     @Column(name = "rating")
     private Integer rating;
+    @Column(name = "game_status")
+    private GameStatusTypes gameStatus;
     @Column(name = "date")
     private LocalDate date;
 
     public DiaryEntry() {
     }
 
-    public DiaryEntry(User user, Long gameId, Integer rating, LocalDate date) {
+    public DiaryEntry(User user, Long gameId, Integer rating, GameStatusTypes gameStatus, LocalDate date) {
         this.user = user;
         this.gameId = gameId;
         this.rating = rating;
+        this.gameStatus = gameStatus;
         this.date = date;
     }
 
@@ -72,6 +75,14 @@ public class DiaryEntry {
             throw new InvalidRating();
         }
         this.rating = rating;
+    }
+
+    public GameStatusTypes getGameStatus() {
+        return gameStatus;
+    }
+
+    public void setGameStatus(GameStatusTypes gameStatus) {
+        this.gameStatus = gameStatus;
     }
 
     public LocalDate getDate() {
