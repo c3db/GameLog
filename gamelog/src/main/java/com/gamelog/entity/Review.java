@@ -52,7 +52,11 @@ public class Review {
         this.gameId = reviewForm.getGameId();
         this.review = reviewForm.getReview();
         this.rating = reviewForm.getRating();
-        this.date = LocalDate.now();
+        if(reviewForm.getDate() == null){
+            this.date = LocalDate.now();
+        }else{
+            this.date = reviewForm.getDate();
+        }
     }
 
     public Long getId() {

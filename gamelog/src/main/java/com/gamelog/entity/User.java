@@ -104,4 +104,12 @@ public class User {
   public void setDiaryEntries(Set<DiaryEntry> diaryEntries) {
     this.diaryEntries = diaryEntries;
   }
+
+  public Set<GameStatus> getPlayedGames() {
+    return playedGames;
+  }
+
+  public void setPlayedGames(Set<GameStatus> playedGames) {
+    this.playedGames = playedGames;
+  }
 }

@@ -11,6 +11,8 @@ import org.springframework.web.client.RestClient;
 import java.util.Objects;
 import java.util.Set;
 
+import static java.util.Arrays.stream;
+
 @Service
 public class CoverService{
     @Autowired
@@ -36,11 +38,14 @@ public class CoverService{
     }
 
     @Cacheable(value = "covers", key = "#id")
-    public Set<CoverDTO> searchByGame(Long id){
-        return this.restClient.post().body(fields + "where game = " + id + ";")
-                .header("Client-ID", clientId)
-                .header("Authorization", "Bearer " + oAuthService.getToken())
-                .retrieve().body(new ParameterizedTypeReference<Set<CoverDTO>>() {});
+    public CoverDTO searchByGame(Long id){
+        return Objects.requireNonNull(this.restClient.post().body(fields + "where game = " + id + ";")
+                        .header("Client-ID", clientId)
+                        .header("Authorization", "Bearer " + oAuthService.getToken())
+                        .retrieve().body(new ParameterizedTypeReference<Set<CoverDTO>>() {
+                        }))
+                .stream().findFirst()
+                .orElse(null);
     }
 
 }

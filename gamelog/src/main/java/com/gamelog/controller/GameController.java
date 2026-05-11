@@ -1,9 +1,6 @@
 package com.gamelog.controller;
 
-import com.gamelog.dto.GameDTO;
-import com.gamelog.dto.GameLogDTO;
-import com.gamelog.dto.RatingAverageAndCount;
-import com.gamelog.dto.ReviewDTO;
+import com.gamelog.dto.*;
 import com.gamelog.entity.GameStatus;
 import com.gamelog.entity.Rating;
 import com.gamelog.entity.User;
@@ -67,4 +64,8 @@ public class GameController {
         return new RatingAverageAndCount(ratingAverage, ratingCount);
     }
 
+    @GetMapping("/popular")
+    public List<PopularGamesDTO> getPopularGames(@RequestParam int limit, @RequestParam int offset){
+        return gameService.getPopularGames(limit, offset);
+    }
 }

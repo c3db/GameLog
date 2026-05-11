@@ -8,6 +8,8 @@ import com.gamelog.exception.GenericNotFoundException;
 import com.gamelog.repository.ReviewRepository;
 import com.gamelog.repository.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.lang.NonNull;
@@ -59,7 +61,7 @@ public class ReviewController {
     }
 
     @GetMapping("/game/{gameId}")
-    public List<ReviewDTO> getUserReviews(@PathVariable Long gameId){
+    public Page<ReviewDTO> getUserReviews(@PathVariable @NonNull Long gameId, Pageable pageable){
         String username = SecurityContextHolder.getContext().getAuthentication().getPrincipal().toString();
 
         Optional<User> userOptional = userRepository.findByUsername(username);
@@ -68,7 +70,7 @@ public class ReviewController {
         }
         User user = userOptional.get();
 
-        return reviewRepository.findByUserIdAndGameId(user.getId(), gameId);
+        return reviewRepository.findByUserIdAndGameId(user.getId(), gameId, pageable);
     }
 
     @PatchMapping("/{reviewId}")

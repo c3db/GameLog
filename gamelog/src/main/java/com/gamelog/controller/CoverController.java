@@ -19,7 +19,7 @@ public class CoverController {
     }
 
     @GetMapping("/covers")
-    public Set<CoverDTO> getCoverByGame(@RequestParam Long gameId){
+    public CoverDTO getCoverByGame(@RequestParam Long gameId){
         return coverService.searchByGame(gameId);
     }
 }
