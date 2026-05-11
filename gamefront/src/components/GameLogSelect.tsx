@@ -2,6 +2,7 @@ import { Box, MenuItem, Select, Typography, type SelectChangeEvent } from "@mui/
 import type { GameLog } from "../models/GameLog";
 import { GameStatusLabels, GameStatusTypes, type GameStatus } from "../models/GameStatusTypes";
 import MenuProps from "@mui/material/Menu";
+import { Colors } from "../Colors.tsx";
 
 type Props = {
   gameLog: GameLog,
@@ -23,14 +24,14 @@ export default function GameLogSelect({ gameLog, handleChange, menuProps }: Prop
       {(Object.keys(GameStatusTypes) as Array<GameStatus>).map((statusType) => (
         <MenuItem
           sx={{
-            backgroundColor: '#283044',
+            backgroundColor: Colors.background,
             color: 'white',
             '&.Mui-selected': {
-              backgroundColor: '#74C69D',
-              color: '#B7E4C7',
+              backgroundColor: Colors.selectedBg,
+              color: 'white',
             },
             ':hover': {
-              backgroundColor: '#74C69D',
+              backgroundColor: Colors.selectedBg,
               color: 'white',
             }
           }}

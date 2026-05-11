@@ -28,8 +28,13 @@ class ApiClient {
       throw new Error(error.error);
     }
 
-    let result: T = await response.json();
-    return result;
+    try {
+      let result: T = await response.json();
+
+      return result as T;
+    } catch (error) {
+      return null as T;
+    }
   }
 
   async apiPost<T>(path: string, body: BodyInit): Promise<T | null> {

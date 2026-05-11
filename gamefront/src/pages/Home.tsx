@@ -2,14 +2,38 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router";
 import { jwtDecode, type JwtPayload } from "jwt-decode";
 import Box from '@mui/material/Box';
-import TextField from "@mui/material/TextField";
+import TopBar from "../components/TopBar";
+import ApiClient from "../api/ApiClient";
+import { PopularGame } from "../models/PopularGame";
+import type { Game } from "../models/Game";
 
 const Home = () => {
-  const [token, setToken] = useState("");
+  const token = localStorage.getItem("authKey");
+  const apiClient = new ApiClient(import.meta.env.VITE_SERVER, token ?? "");
   const [expirationDate, setExpirationDate] = useState("");
   const [isAdmin, setIsAdmin] = useState(false);
-  const [search, setSearch] = useState("");
+  const [limit, setLimir] = useState(10);
+  const [offset, setOffset] = useState(0);
+  const [games, setGames] = useState<Game[]>();
   const navigate = useNavigate();
+
+  const getData = async () => {
+    try {
+      const popularGames = await apiClient.apiGet<PopularGame[]>("/api/games/popular", null, new URLSearchParams({ "limit": limit.toString(), "offset": offset.toString() }));
+      let gamePromises: Promise<Game>[] = [];
+      popularGames.map((game: PopularGame) => {
+        gamePromises.push(apiClient.apiGet<Game>("/api/games", game.game_id.toString(), null));
+      })
+
+      const games = await Promise.all(
+        gamePromises
+      );
+
+      setGames(games);
+    } catch (error) {
+      console.log(error);
+    }
+  }
 
   function checkDate(decodedToken: JwtPayload) {
     if (!decodedToken.exp) {
@@ -25,7 +49,8 @@ const Home = () => {
     }
   }
 
-  useEffect(() => {
+
+  function checkLogin() {
     const storedToken = localStorage.getItem("authKey");
 
     if (!storedToken) {
@@ -35,32 +60,21 @@ const Home = () => {
     }
 
     const decodedToken = jwtDecode(storedToken);
-    setToken(storedToken);
     setIsAdmin(decodedToken.isAdmin ?? false);
 
     checkDate(decodedToken);
+  }
 
+  useEffect(() => {
+    checkLogin();
+    getData();
   }, [navigate])
 
 
 
   return (
-    <Box
-      sx={{
-        display: 'flex',
-        justifyContent: 'center',
-        alignItems: 'center',
-        minHeight: '100vh',
-        width: '100vw',
-        position: 'relative'
-      }}>
-      <TextField placeholder='Search' sx={{ mb: 1, input: { color: 'white' } }} onChange={(e) => {
-        setSearch(e.target.value);
-      }} onKeyDown={(e) => {
-        if (e.key == 'Enter') {
-          navigate('/search/' + search.replace(/ /g, '+'));
-        }
-      }} />
+    <Box>
+      <TopBar />
     </Box>
   )
 }
