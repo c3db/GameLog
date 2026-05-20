@@ -69,7 +69,7 @@ public class GameService {
   }
 
   public List<PopularGamesDTO> getPopularGames(int limit, int offset){
-      return this.popularityRestClient.post().body("fields game_id, value, popularity_type; sort value desc; limit " + limit+ "; where popularity_type = 9;")
+      return this.popularityRestClient.post().body("fields game_id, value, popularity_type; sort value desc; limit " + limit+ "; where popularity_type = 3;")
               .header("Client-ID", clientId)
               .header("Authorization", "Bearer " + oAuthService.getToken())
               .retrieve().body(new ParameterizedTypeReference<>() {

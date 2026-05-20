@@ -1,9 +1,11 @@
 package com.gamelog.controller;
 
 
+import com.gamelog.dto.GameLogDTO;
 import com.gamelog.dto.GameStatusDTO;
 import com.gamelog.dto.GameStatusForm;
 import com.gamelog.entity.GameStatus;
+import com.gamelog.entity.Rating;
 import com.gamelog.entity.User;
 import com.gamelog.exception.GenericNotFoundException;
 import com.gamelog.repository.GameStatusRepository;
@@ -47,7 +49,7 @@ public class GameStatusController {
             gameStatusRepository.save(gameLog);
         }
         else {
-            gameLog = gameStatusRepository.save(new GameStatus(user, gameStatusForm.getGameId(), gameStatusForm.getStatus()));
+            gameLog = gameStatusRepository.save(new GameStatus(user, gameStatusForm));
         }
 
         URI location = UriComponentsBuilder.fromUriString("/api/gameLogs/{gameLogId}").build(gameLog.getId());

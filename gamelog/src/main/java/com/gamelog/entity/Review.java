@@ -5,6 +5,7 @@ import jakarta.persistence.*;
 import org.springframework.cglib.core.Local;
 
 import java.time.LocalDate;
+import java.util.Date;
 
 @Entity
 @Table(name = "reviews")
@@ -22,8 +23,7 @@ public class Review {
     @Column(name = "rating", nullable = true)
     private Integer rating;
     @Column(name = "date", nullable = false)
-
-    private LocalDate date;
+    private Date date;
 
     public Review() {
     }
@@ -32,10 +32,10 @@ public class Review {
         this.user = user;
         this.gameId = gameId;
         this.review = review;
-        this.date = LocalDate.now();
+        this.date = new Date();
     }
 
-    public Review(User user, Long gameId, String review, Integer rating, LocalDate date) {
+    public Review(User user, Long gameId, String review, Integer rating, Date date) {
         this.user = user;
         this.gameId = gameId;
         this.review = review;
@@ -53,7 +53,7 @@ public class Review {
         this.review = reviewForm.getReview();
         this.rating = reviewForm.getRating();
         if(reviewForm.getDate() == null){
-            this.date = LocalDate.now();
+            this.date = new Date();
         }else{
             this.date = reviewForm.getDate();
         }
@@ -99,11 +99,11 @@ public class Review {
         this.rating = rating;
     }
 
-    public LocalDate getDate() {
+    public Date getDate() {
         return date;
     }
 
-    public void setDate(LocalDate date) {
+    public void setDate(Date date) {
         this.date = date;
     }
 }

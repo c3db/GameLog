@@ -2,6 +2,8 @@ package com.gamelog.controller;
 
 import com.gamelog.dto.GameLogDTO;
 import com.gamelog.dto.GameLogForm;
+import com.gamelog.dto.GameStatusDTO;
+import com.gamelog.dto.GameStatusForm;
 import com.gamelog.entity.GameStatus;
 import com.gamelog.entity.Rating;
 import com.gamelog.entity.User;
@@ -18,6 +20,7 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.util.UriComponentsBuilder;
 
 import java.net.URI;
+import java.util.Date;
 import java.util.Optional;
 
 @RestController
@@ -31,7 +34,7 @@ public class GameLogController {
     private UserRepository userRepository;
 
     @GetMapping("/{gameId}")
-    public ResponseEntity<GameLogDTO> getGameLog(@PathVariable @NonNull Long gameId){
+    public ResponseEntity<GameStatusDTO> getGameLog(@PathVariable @NonNull Long gameId){
         String username = SecurityContextHolder.getContext().getAuthentication().getPrincipal().toString();
 
         Optional<User> userOptional = userRepository.findByUsername(username);
@@ -40,18 +43,16 @@ public class GameLogController {
         }
         User user = userOptional.get();
         Optional<GameStatus> gameStatusOptional = gameStatusRepository.findByUserIdAndGameId(user.getId(), gameId);
-        Optional<Rating> ratingOptional = ratingRepository.findByUserIdAndGameId(user.getId(), gameId);
 
-        if(gameStatusOptional.isEmpty() || ratingOptional.isEmpty()){
+        if(gameStatusOptional.isEmpty()){
             return ResponseEntity.noContent().build();
         }
-
-        GameLogDTO gameLog = new GameLogDTO(gameStatusOptional.get().getStatus(), ratingOptional.get().getRating());
-        return ResponseEntity.ok(gameLog);
+        GameStatus status = gameStatusOptional.get();
+        return ResponseEntity.ok(new GameStatusDTO(status));
     }
 
     @PostMapping
-    public ResponseEntity<?> createGameLog(@RequestBody GameLogForm gameLogForm){
+    public ResponseEntity<?> createGameLog(@RequestBody GameStatusForm gameStatusForm){
         String username = SecurityContextHolder.getContext().getAuthentication().getPrincipal().toString();
 
         Optional<User> userOptional = userRepository.findByUsername(username);
@@ -61,43 +62,28 @@ public class GameLogController {
 
         User user = userOptional.get();
 
-        GameStatus gameLog = saveGameStatus(user, gameLogForm);
-        Rating rating = saveGameRating(user, gameLogForm);
+        GameStatus gameStatus = saveGameStatus(user, gameStatusForm);
 
 
-        URI location = UriComponentsBuilder.fromUriString("/api/games/{gameId}/gameLogs").build(gameLogForm.getGameId());
+        URI location = UriComponentsBuilder.fromUriString("/api/games/{gameId}/gameLogs").build(gameStatusForm.getGameId());
 
         return ResponseEntity.created(location).build();
     }
 
-    private GameStatus saveGameStatus(User user, GameLogForm gameLogForm){
-        GameStatus gameLog;
+    private GameStatus saveGameStatus(User user, GameStatusForm gameStatusForm){
+        GameStatus gameStatus;
 
-        Optional<GameStatus> gameStatusOptional = gameStatusRepository.findByUserIdAndGameId(user.getId(), gameLogForm.getGameId());
+        Optional<GameStatus> gameStatusOptional = gameStatusRepository.findByUserIdAndGameId(user.getId(), gameStatusForm.getGameId());
         if(gameStatusOptional.isPresent()){
-            gameLog = gameStatusOptional.get();
-            gameLog.setStatus(gameLogForm.getGameStatus());
-            gameStatusRepository.save(gameLog);
+            gameStatus = gameStatusOptional.get();
+            gameStatus.setStatus(gameStatusForm.getStatus());
+            gameStatus.setRating(gameStatusForm.getRating());
+            gameStatusRepository.save(gameStatus);
         }
         else {
-            gameLog = gameStatusRepository.save(new GameStatus(user, gameLogForm.getGameId(), gameLogForm.getGameStatus()));
+            gameStatus = gameStatusRepository.save(new GameStatus(user, gameStatusForm));
         }
 
-        return gameLog;
-    }
-
-    private Rating saveGameRating(User user, GameLogForm gameLogForm){
-        Rating rating;
-
-        if(ratingRepository.findByUserIdAndGameId(user.getId(), gameLogForm.getGameId()).isPresent()){
-            rating = ratingRepository.findByUserIdAndGameId(user.getId(), gameLogForm.getGameId()).get();
-            rating.setRating(gameLogForm.getRating());
-            ratingRepository.save(rating);
-        }
-        else{
-            rating = ratingRepository.save(new Rating(user, gameLogForm.getGameId(), gameLogForm.getRating()));
-        }
-
-        return rating;
+        return gameStatus;
     }
 }

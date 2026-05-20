@@ -1,14 +1,15 @@
 package com.gamelog.dto;
 
 import java.time.LocalDate;
+import java.util.Date;
 
 public class ReviewForm {
     private String review;
     private Long gameId;
     private Integer rating;
-    private LocalDate date;
+    private Date date;
 
-    public ReviewForm(String review, Long gameId, Integer rating, LocalDate date) {
+    public ReviewForm(String review, Long gameId, Integer rating, Date date) {
         this.review = review;
         this.gameId = gameId;
         this.rating = rating;
@@ -39,11 +40,11 @@ public class ReviewForm {
         this.rating = rating;
     }
 
-    public LocalDate getDate() {
+    public Date getDate() {
         return date;
     }
 
-    public void setDate(LocalDate date) {
+    public void setDate(Date date) {
         this.date = date;
     }
 }

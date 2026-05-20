@@ -1,13 +1,13 @@
 package com.gamelog.controller;
 
 import com.gamelog.dto.DiaryEntryDTO;
+import com.gamelog.dto.GameLogDTO;
+import com.gamelog.dto.GameStatusDTO;
+import com.gamelog.entity.GameStatus;
 import com.gamelog.entity.User;
 import com.gamelog.dto.UserInfoDTO;
 import com.gamelog.exception.GenericNotFoundException;
-import com.gamelog.repository.DiaryEntryRepository;
-import com.gamelog.repository.RatingRepository;
-import com.gamelog.repository.ReviewRepository;
-import com.gamelog.repository.UserRepository;
+import com.gamelog.repository.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -26,6 +26,8 @@ public class UserController {
     private ReviewRepository reviewRepository;
     @Autowired
     private DiaryEntryRepository diaryEntryRepository;
+    @Autowired
+    private GameStatusRepository gameStatusRepository;
 
     @GetMapping
     public UserInfoDTO getUserDetails(@RequestParam String username){
@@ -51,5 +53,10 @@ public class UserController {
     @GetMapping("/{userId}/diaryEntries")
     public Page<DiaryEntryDTO> getDiaryEntries(@PathVariable Long userId, Pageable pageable){
         return diaryEntryRepository.findByUserId(userId, pageable);
+    }
+
+    @GetMapping("{userId}/recentlyPlayed")
+    public Page<GameStatusDTO> getRecentlyPlayed(@PathVariable Long userId, Pageable pageable){
+        return gameStatusRepository.findByUserId(userId, pageable);
     }
 }

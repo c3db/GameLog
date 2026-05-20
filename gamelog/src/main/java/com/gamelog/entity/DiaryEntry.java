@@ -38,6 +38,7 @@ public class DiaryEntry {
     public DiaryEntry(DiaryEntryForm diaryEntryForm, User user){
         this.user = user;
         this.gameId = diaryEntryForm.getGameId();
+        this.gameStatus = diaryEntryForm.getGameStatus();
         this.setRating(diaryEntryForm.getRating());
         this.date = LocalDate.now();
     }

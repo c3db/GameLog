@@ -1,6 +1,10 @@
 package com.gamelog.entity;
 
+import com.gamelog.dto.GameStatusForm;
 import jakarta.persistence.*;
+import jakarta.persistence.criteria.CriteriaBuilder;
+
+import java.util.Date;
 
 @Entity
 @Table(name = "played_games")
@@ -15,14 +19,20 @@ public class GameStatus {
     private Long gameId;
     @Column(name = "status", nullable = false)
     private GameStatusTypes gameStatus;
+    @OneToOne(mappedBy = "gameStatus",  cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
+    private Rating rating;
+    @Column(name = "date", nullable = false)
+    private Date date;
 
     public GameStatus(){
     }
 
-    public GameStatus(User user, Long gameId, GameStatusTypes gameStatus){
+    public GameStatus(User user, GameStatusForm gameStatusForm){
         this.user = user;
-        this.gameId = gameId;
-        this.gameStatus = gameStatus;
+        this.gameId = gameStatusForm.getGameId();
+        this.gameStatus = gameStatusForm.getGameStatus();
+        this.rating = new Rating(gameStatusForm.getGameId(), gameStatusForm.getRating(), this);
+        this.date = new Date();
     }
 
     public Long getId() {
@@ -55,5 +65,29 @@ public class GameStatus {
 
     public void setStatus(GameStatusTypes gameStatus) {
         this.gameStatus = gameStatus;
+    }
+
+    public GameStatusTypes getGameStatus() {
+        return gameStatus;
+    }
+
+    public void setGameStatus(GameStatusTypes gameStatus) {
+        this.gameStatus = gameStatus;
+    }
+
+    public Rating getRating() {
+        return rating;
+    }
+
+    public void setRating(Integer rating) {
+        this.rating.setRating(rating);
+    }
+
+    public Date getDate() {
+        return date;
+    }
+
+    public void setDate(Date date) {
+        this.date = date;
     }
 }

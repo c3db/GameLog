@@ -3,6 +3,7 @@ package com.gamelog.dto;
 import com.gamelog.entity.Review;
 
 import java.time.LocalDate;
+import java.util.Date;
 
 public class ReviewDTO {
     private Long id;
@@ -10,9 +11,9 @@ public class ReviewDTO {
     private Long gameId;
     private Long userId;
     private Integer rating;
-    private LocalDate date;
+    private Date date;
 
-    public ReviewDTO(Long id, Long userId, String review, Long gameId, Integer rating, LocalDate date) {
+    public ReviewDTO(Long id, Long userId, String review, Long gameId, Integer rating, Date date) {
         this.id = id;
         this.userId = userId;
         this.review = review;
@@ -70,11 +71,11 @@ public class ReviewDTO {
         this.rating = rating;
     }
 
-    public LocalDate getDate() {
+    public Date getDate() {
         return date;
     }
 
-    public void setDate(LocalDate date) {
+    public void setDate(Date date) {
         this.date = date;
     }
 }
