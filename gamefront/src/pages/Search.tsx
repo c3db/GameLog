@@ -6,10 +6,11 @@ import { useParams } from "react-router";
 import { Alert, Button, Pagination, Stack } from "@mui/material";
 import ApiClient from "../api/ApiClient.tsx";
 import TopBar from "../components/TopBar.tsx";
+import { useAuth } from "../components/Auth.tsx";
 
 const Search = () => {
   const search = useParams();
-  const token = localStorage.getItem("authKey");
+  const { token } = useAuth();
   const apiClient = new ApiClient(import.meta.env.VITE_SERVER, token ?? "");
   const [limit, setLimit] = useState(20);
   const [offset, setOffset] = useState(0);
@@ -39,14 +40,19 @@ const Search = () => {
 
       setGames(responseGames);
     } catch (error) {
-      let errorMessage: string = "";
-      if (error instanceof Error) {
-        errorMessage = error.message;
-      }
-      setMessage(errorMessage);
-      setAlert(true);
-      setTimeout(() => setAlert(false), 3000);
+      handleError(error);
     }
+  }
+
+  function handleError(error: any) {
+    console.log(error.message);
+    let errorMessage: string = "";
+    if (error instanceof Error) {
+      errorMessage = error.message;
+    }
+    setMessage(errorMessage);
+    setAlert(true);
+    setTimeout(() => setAlert(false), 3000);
   }
 
   const handleShowMore = async () => {
@@ -82,7 +88,7 @@ const Search = () => {
             alignSelf: 'center'
           }}>
           {games.map((game) => (
-            <GameCard key={game.id} game={game} />
+            <GameCard key={game.id} game={game} handleError={handleError} />
           ))}
 
           {games.length >= offset && <Button sx={{ color: 'white' }} onClick={handleShowMore} loading={loading}>

@@ -1,16 +1,19 @@
-import { Avatar, Box, Paper, Rating, Stack, Typography } from "@mui/material";
+import { Avatar, Button, Paper, Rating, Stack, Typography } from "@mui/material";
 import type { Review } from "../models/Review";
 import { Colors } from "../Colors";
 import ApiClient from "../api/ApiClient";
 import type { User } from "../models/User";
 import { useEffect, useState } from "react";
+import { useAuth } from "./Auth";
 
 type Props = {
   review: Review | undefined,
   handleError: (e: any) => void;
+  deleteReview: (e: Review) => void;
 }
-export default function ReviewComponent({ review, handleError }: Props) {
-  const token = localStorage.getItem("authKey");
+export default function ReviewComponent({ review, handleError, deleteReview }: Props) {
+  const { token } = useAuth();
+  const { username } = useAuth();
   const apiClient = new ApiClient(import.meta.env.VITE_SERVER, token ?? "");
   const [user, setUser] = useState<User>();
   const [rating, setRating] = useState(review?.rating ?? 0);
@@ -32,6 +35,17 @@ export default function ReviewComponent({ review, handleError }: Props) {
     }
   }
 
+  const handleDelete = async () => {
+    try {
+      if (review != undefined && review.id != null) {
+        await apiClient.apiDelete("/api/reviews", review.id.toString());
+        deleteReview(review);
+      }
+    } catch (error) {
+      handleError(error);
+    }
+  }
+
   useEffect(() => {
     getData();
     setRating(review?.rating ?? 0);
@@ -48,11 +62,15 @@ export default function ReviewComponent({ review, handleError }: Props) {
           </Typography>
           <Rating value={rating} readOnly />
         </Stack>
-        <Box sx={{ ml: 10 }}>
+        <Stack direction={"row"} sx={{ ml: 10 }}>
           <Typography variant="body1" sx={{ textAlign: 'start', width: '90%', overflowWrap: 'anywhere' }}>
             {review?.review}
           </Typography>
-        </Box>
+          {username == user?.username &&
+            <Button onClick={handleDelete}>
+              Delete
+            </Button>}
+        </Stack>
       </Stack>
     </Paper>
   )

@@ -6,59 +6,63 @@ import GameLogSelect from "./GameLogSelect";
 import GameRating from "./GameRating";
 import { Colors } from "../Colors.tsx";
 import { useState } from "react";
-import { GameStatusTypes, type GameStatus } from "../models/GameStatusTypes.tsx";
+import { type GameStatus } from "../models/GameStatusTypes.tsx";
 import ApiClient from "../api/ApiClient.tsx";
 import type { Game } from "../models/Game.tsx";
+import { useAuth } from "./Auth.tsx";
 
 type Props = {
   game: Game | undefined,
-  gameLog: GameLog | undefined,
+  handleChange: (a: GameStatus, b: number) => void;
   cover: Cover | undefined,
   open: boolean,
-  handleClose: (e: GameLog) => void,
+  handleClose: () => void,
   coverURL: string,
   menuProps: Partial<typeof MenuProps>,
-  handleSaveAlert: (e: boolean) => void;
-  handleError: (e: any) => void;
-}
-export default function GameLogDialog({ game, gameLog, cover, coverURL, open, handleClose, menuProps, handleSaveAlert, handleError }: Props) {
-  const token = localStorage.getItem("authKey");
+  handleSaveAlert: () => void,
+  handleError: (e: any) => void,
+};
+export default function GameLogDialog({ game, handleChange, cover, coverURL, open, handleClose, menuProps, handleSaveAlert, handleError }: Props) {
+  const { token } = useAuth();
   const apiClient = new ApiClient(import.meta.env.VITE_SERVER, token ?? "");
+  const [newGameLog, setGameLog] = useState(new GameLog());
   const [date, setDate] = useState(new Date());
-  const [gameLogD, setGameLog] = useState(new GameLog(gameLog?.gameStatusType ?? GameStatusTypes.PLAYED, gameLog?.rating ?? 0));
   const [review, setReview] = useState<string>();
-  const [disableButton, setDisableButton] = useState(false);
+  const [disableButton, setDisableButton] = useState(true);
 
   const handleStatusChange = (gameStatus: SelectChangeEvent<GameStatus>,) => {
-    setGameLog(new GameLog(gameStatus.target.value, gameLogD.rating));
+    setGameLog((new GameLog(-1, game?.id, gameStatus.target.value, -1)));
+    setDisableButton(false);
   }
 
   const handleRatingChange = (newValue: number | null) => {
-    setGameLog(new GameLog(gameLogD.gameStatusType, newValue ?? 0));
+    setGameLog((new GameLog(-1, game?.id, newGameLog.gameStatus, newValue ?? 0)));
+    setDisableButton(false);
   }
 
   const handleDiary = async () => {
     setDisableButton(true);
     try {
-      if (gameLogD.rating == 0) {
+      if (newGameLog.rating == 0) {
         throw new DOMException("Rating can't be 0");
       }
-      const diaryPost = apiClient.apiPost("/api/diaryEntries", JSON.stringify({ gameId: game?.id, gameStatusType: gameLogD.gameStatusType, rating: gameLogD.rating, date: date }));
-      const logPost = apiClient.apiPost("/api/gameLogs", JSON.stringify({ gameId: game?.id, gameStatusType: gameLogD.gameStatusType, rating: gameLogD.rating }));
+      const diaryPost = apiClient.apiPost("/api/diaryEntries", JSON.stringify({ gameId: game?.id, gameStatus: newGameLog.gameStatus, rating: newGameLog.rating, date: date }));
+      const logPost = apiClient.apiPost("/api/gameLogs", JSON.stringify({ gameId: game?.id, gameStatus: newGameLog.gameStatus, rating: newGameLog.rating }));
 
       await Promise.all([
         diaryPost,
         logPost,
       ])
 
+      handleChange(newGameLog.gameStatus, newGameLog.rating);
+
       if (review != null && review.length > 0) {
-        const reviewPost = await apiClient.apiPost("/api/reviews", JSON.stringify({ review: review, gameId: game?.id, rating: gameLogD.rating, date }));
+        const reviewPost = await apiClient.apiPost("/api/reviews", JSON.stringify({ review: review, gameId: game?.id, rating: newGameLog.rating, date }));
       }
 
-      handleClose(gameLogD);
-      handleSaveAlert(true);
       setDisableButton(false);
-      setTimeout(() => handleSaveAlert(false), 2000);
+      handleClose();
+      handleSaveAlert();
     } catch (error) {
       handleError(error);
     }
@@ -76,10 +80,10 @@ export default function GameLogDialog({ game, gameLog, cover, coverURL, open, ha
           <Stack direction={"column"} spacing={2}>
             <Box
               sx={{ display: 'flex', width: '100%' }}>
-              <GameLogSelect gameLog={gameLogD} handleChange={handleStatusChange} menuProps={menuProps} />
+              <GameLogSelect gameLog={newGameLog} handleChange={handleStatusChange} menuProps={menuProps} />
             </Box>
             <Box sx={{ display: 'flex', alignItems: 'center' }}>
-              <GameRating gameLog={gameLogD} handleChange={handleRatingChange} />
+              <GameRating gameLog={newGameLog} handleChange={handleRatingChange} />
             </Box>
           </Stack>
           <Button fullWidth variant="contained" onClick={handleDiary} disabled={disableButton}>

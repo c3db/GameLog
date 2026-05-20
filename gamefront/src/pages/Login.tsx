@@ -3,6 +3,8 @@ import { Link, useNavigate } from "react-router";
 import { TextField, Button, Box, Alert } from '@mui/material';
 import Stack from '@mui/system/Stack';
 import ApiClient from "../api/ApiClient";
+import { useAuth } from "../components/Auth";
+import { useAlert } from "../AlertProvider";
 
 interface LoginResponse {
   token: string;
@@ -12,8 +14,8 @@ const Login = () => {
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const apiClient = new ApiClient(import.meta.env.VITE_SERVER, null);
-  const [alertVisible, setAlertVisible] = useState(false);
-  const [alertMessage, setAlertMessage] = useState("");
+  const { login } = useAuth();
+  const { setAlert } = useAlert();
   const navigate = useNavigate();
 
   const handleLogin = async () => {
@@ -24,7 +26,7 @@ const Login = () => {
         throw new Error("Unable to login");
 
       const token = response.token;
-      localStorage.setItem('authKey', token);
+      login(username, token);
       navigate('/');
 
     } catch (error) {
@@ -32,9 +34,7 @@ const Login = () => {
       if (error instanceof Error) {
         errorMessage = error.message;
       }
-      setAlertMessage(errorMessage);
-      setAlertVisible(true);
-      setTimeout(() => setAlertVisible(false), 3000);
+      setAlert(errorMessage, 3000, 'error');
     }
   };
 
@@ -48,10 +48,6 @@ const Login = () => {
         width: '100vw',
         position: 'relative'
       }}>
-      <Box
-        sx={{ position: 'fixed', top: 16, left: '50%', transform: 'translateX(-50%)' }}>
-        {alertVisible && <Alert severity="error">{alertMessage}</Alert>}
-      </Box>
       <Stack spacing={5}
         sx={{ '--hue': Math.min(password.length * 10, 120) }}>
         <h2>Login</h2>

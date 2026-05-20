@@ -3,33 +3,29 @@ import Box from '@mui/material/Box';
 import CardMedia from '@mui/material/CardMedia';
 import type { Game } from "../models/Game";
 import { useEffect, useState } from "react";
-import type { Cover } from "../models/Cover";
+import { Cover } from "../models/Cover";
 import Typography from '@mui/material/Typography';
 import CardActionArea from "@mui/material/CardActionArea";
 import { Link } from "react-router";
 import ApiClient from "../api/ApiClient";
+import { useAuth } from "./Auth";
 
-export default function GameCard({ game }: { game: Game | undefined }) {
+type Props = {
+  game: Game | undefined,
+  handleError: (e: any) => void,
+};
+export default function GameCard({ game, handleError }: Props) {
   const coverURL = "https://images.igdb.com/igdb/image/upload/t_cover_small/";
-  const token = localStorage.getItem("authKey");
+  const { token } = useAuth();
   const apiClient = new ApiClient(import.meta.env.VITE_SERVER, token ?? "");
   const [cover, setCover] = useState<Cover>();
 
-  const getCover = async () => {
-    if (typeof game === "undefined") {
-      return null;
-    }
-    try {
-      const data: Cover = await apiClient.apiGet<Cover>("/api/covers", game.cover, null);
-
-      setCover(data);
-    } catch (error) {
-
-    }
+  const fetchData = async () => {
+    setCover(await Cover.getCover(game, handleError, apiClient));
   }
 
   useEffect(() => {
-    getCover();
+    fetchData();
   }, [game])
 
   if (typeof game === "undefined") {

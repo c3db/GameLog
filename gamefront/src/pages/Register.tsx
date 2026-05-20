@@ -1,15 +1,15 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router";
-import { TextField, Button, Box, Alert, Typography } from '@mui/material';
+import { TextField, Button, Box, Typography } from '@mui/material';
 import { Stack } from '@mui/system';
 import ApiClient from "../api/ApiClient";
+import { useAlert } from "../AlertProvider";
 
 const Register = () => {
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const apiClient = new ApiClient(import.meta.env.VITE_SERVER, null);
-  const [alertVisible, setAlertVisible] = useState(false);
-  const [alertMessage, setAlertMessage] = useState("");
+  const { setAlert } = useAlert();
   const navigate = useNavigate();
 
   const handleRegister = async () => {
@@ -23,9 +23,7 @@ const Register = () => {
       if (error instanceof Error) {
         errorMessage = error.message;
       }
-      setAlertMessage(errorMessage);
-      setAlertVisible(true);
-      setTimeout(() => setAlertVisible(false), 3000);
+      setAlert(errorMessage, 3000, 'error');
     }
   }
 
@@ -39,10 +37,6 @@ const Register = () => {
         width: '100vw',
         position: 'relative'
       }}>
-      <Box
-        sx={{ position: 'fixed', top: 16, left: '50%', transform: 'translateX(-50%)' }}>
-        {alertVisible && <Alert severity="error">{alertMessage}</Alert>}
-      </Box>
       <Stack spacing={5}
         sx={{ '--hue': Math.min(password.length * 10, 120) }}>
         <h2>Register</h2>

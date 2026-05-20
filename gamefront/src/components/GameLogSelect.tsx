@@ -12,7 +12,7 @@ type Props = {
 export default function GameLogSelect({ gameLog, handleChange, menuProps }: Props) {
   return (
     <Select
-      value={gameLog?.gameStatusType ?? GameStatusTypes.NOT_PLAYED}
+      value={gameLog?.gameStatus ?? GameStatusTypes.NOT_PLAYED}
       onChange={handleChange}
       MenuProps={menuProps}
       sx={{ color: 'white', width: '100%' }}
@@ -26,20 +26,20 @@ export default function GameLogSelect({ gameLog, handleChange, menuProps }: Prop
           sx={{
             backgroundColor: Colors.background,
             color: 'white',
-            '&.Mui-selected': {
+            '&&.Mui-selected': {
               backgroundColor: Colors.selectedBg,
               color: 'white',
             },
             ':hover': {
               backgroundColor: Colors.selectedBg,
               color: 'white',
-            }
+            },
           }}
           key={statusType}
           value={statusType}>
           {GameStatusLabels[statusType]}
         </MenuItem>
-      ))},
+      ))}
     </Select>
   )
 }

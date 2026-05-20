@@ -37,6 +37,19 @@ class ApiClient {
     }
   }
 
+  async apiDelete(path: string, pathVariable: string) {
+    const deleteUrl = this.url + path + '/' + pathVariable;
+
+    const response: Response = await fetch(deleteUrl, {
+      method: 'DELETE',
+      headers: {
+        'Authorization': 'Bearer ' + this.token,
+        'Content-Type': 'application/json'
+      }
+    });
+    return response;
+  }
+
   async apiPost<T>(path: string, body: BodyInit): Promise<T | null> {
     let headers;
     if (this.token) {
@@ -70,5 +83,7 @@ class ApiClient {
     return JSON.parse(text) as T;
   }
 }
+
+
 
 export default ApiClient;
