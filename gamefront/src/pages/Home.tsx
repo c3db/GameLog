@@ -49,6 +49,8 @@ const Home = () => {
         Promise.all(igdbGamePromises)
       ]);
 
+      console.log(igdbGames);
+
       setGames(games);
       setGamesIGDB(igdbGames);
     } catch (error) {

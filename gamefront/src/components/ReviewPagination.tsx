@@ -40,7 +40,7 @@ export default function ReviewPagination({ game, reviews, size, title, setReview
             {title}
           </Typography>
 
-          <ReviewComponent review={reviews?.content.at(0)} handleError={handleError} deleteReview={deleteReview} />
+          <ReviewComponent review={reviews?.content.at(0)} handleError={handleError} deleteReview={deleteReview} allowEdit={true} />
 
           <Box sx={{ display: 'flex', justifyContent: 'center' }}>
             <Pagination count={reviews?.totalPages} page={userPage + 1} color="primary" sx={{ color: 'white' }}

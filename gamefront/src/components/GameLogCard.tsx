@@ -103,7 +103,7 @@ export default function GameLogCard({ game, cover, handleSaveAlert, handleError 
   }
 
   return (
-    <Card sx={{ backgroundColor: 'inherit', height: '100%', width: '100%' }}>
+    <Card sx={{ backgroundColor: 'inherit' }}>
       <Box sx={{ display: 'flex', flexDirection: 'row', width: '100%', height: '20%' }}>
         <Box
           sx={{ display: 'flex', width: '100%' }}>

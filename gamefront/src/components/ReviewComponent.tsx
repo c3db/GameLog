@@ -5,18 +5,21 @@ import ApiClient from "../api/ApiClient";
 import type { User } from "../models/User";
 import { useEffect, useState } from "react";
 import { useAuth } from "./Auth";
+import { useNavigate } from "react-router";
 
 type Props = {
   review: Review | undefined,
   handleError: (e: any) => void;
-  deleteReview: (e: Review) => void;
+  allowEdit: boolean | undefined;
+  deleteReview: ((e: Review) => void) | undefined;
 }
-export default function ReviewComponent({ review, handleError, deleteReview }: Props) {
+export default function ReviewComponent({ review, handleError, allowEdit, deleteReview }: Props) {
   const { token } = useAuth();
   const { username } = useAuth();
   const apiClient = new ApiClient(import.meta.env.VITE_SERVER, token ?? "");
   const [user, setUser] = useState<User>();
   const [rating, setRating] = useState(review?.rating ?? 0);
+  const navigate = useNavigate();
 
   const getData = async () => {
     try {
@@ -36,13 +39,15 @@ export default function ReviewComponent({ review, handleError, deleteReview }: P
   }
 
   const handleDelete = async () => {
-    try {
-      if (review != undefined && review.id != null) {
-        await apiClient.apiDelete("/api/reviews", review.id.toString());
-        deleteReview(review);
+    if (allowEdit && deleteReview != undefined) {
+      try {
+        if (review != undefined && review.id != null) {
+          await apiClient.apiDelete("/api/reviews", review.id.toString());
+          deleteReview(review);
+        }
+      } catch (error) {
+        handleError(error);
       }
-    } catch (error) {
-      handleError(error);
     }
   }
 
@@ -56,7 +61,11 @@ export default function ReviewComponent({ review, handleError, deleteReview }: P
     <Paper elevation={3} sx={{ backgroundColor: Colors.background, color: "white", width: '40vw', mb: 2 }}>
       <Stack>
         <Stack direction={"row"}>
-          <Avatar />
+          <Button onClick={() => {
+            navigate("/user/" + user?.username);
+          }}>
+            <Avatar />
+          </Button>
           <Typography variant="body1" sx={{ width: '40vw', textAlign: 'start', alignSelf: 'center', ml: 1 }}>
             {'Review by ' + (user?.username ?? '')}
           </Typography>
@@ -66,12 +75,12 @@ export default function ReviewComponent({ review, handleError, deleteReview }: P
           <Typography variant="body1" sx={{ textAlign: 'start', width: '90%', overflowWrap: 'anywhere' }}>
             {review?.review}
           </Typography>
-          {username == user?.username &&
-            <Button onClick={handleDelete}>
+          {username == user?.username && allowEdit &&
+            < Button onClick={handleDelete}>
               Delete
             </Button>}
         </Stack>
       </Stack>
-    </Paper>
+    </Paper >
   )
 }

@@ -1,4 +1,4 @@
-import { Avatar, Box, Grid, Stack, Typography } from "@mui/material"
+import { Avatar, Box, Grid, Paper, Stack, Tabs, Typography } from "@mui/material"
 import { useParams } from "react-router";
 import ApiClient from "../api/ApiClient";
 import { useEffect, useState } from "react";
@@ -9,18 +9,23 @@ import type { Game } from "../models/Game";
 import GameCardList from "../components/GameCardList";
 import { useAuth } from "../components/Auth";
 
+
 const UserPage = () => {
-  const username = useParams().username;
+  const name = useParams().username;
   const { token } = useAuth();
   const apiClient = new ApiClient(import.meta.env.VITE_SERVER, token ?? "");
   const [user, setUser] = useState<User>();
+  const [gamesLogged, setGamesLogged] = useState<number>(0);
   const [recentGames, setRecentGames] = useState<Game[]>();
+  const [tab, setTab] = useState<string>('profile');
+  const size = 7;
 
   const getData = async () => {
     try {
-      const user = await apiClient.apiGet<User>("/api/users", null, new URLSearchParams({ "username": username ?? '' }));
+      const user = await apiClient.apiGet<User>("/api/users", null, new URLSearchParams({ "username": name ?? '' }));
       setUser(user);
-      const recentlyPlayed = await apiClient.apiGet<Page<GameLog>>("/api/users/" + user.id + "/recentlyPlayed", null, new URLSearchParams({ "size": '5', "offset": "0", "sort": "date", }));
+      const recentlyPlayed = await apiClient.apiGet<Page<GameLog>>("/api/users/" + user.id + "/recentlyPlayed", null, new URLSearchParams({ "size": size.toString(), "offset": "0", "sort": "date", }));
+      setGamesLogged(recentlyPlayed.totalElements);
 
       let recentGamesPromises: Promise<Game>[] = [];
       recentlyPlayed.content.map((gameLog: GameLog) => {
@@ -28,7 +33,7 @@ const UserPage = () => {
       })
 
       const [games] = await Promise.all([
-        Promise.all(recentGamesPromises)
+        Promise.all(recentGamesPromises),
       ]);
 
       setRecentGames(games);
@@ -39,7 +44,7 @@ const UserPage = () => {
 
   useEffect(() => {
     getData();
-  }, [])
+  }, [name])
 
   return (
     <Box>
@@ -47,19 +52,27 @@ const UserPage = () => {
         container
         spacing={5}
         sx={{
-          alignItems: 'stretch',
+          alignItems: 'flex-start',
           justifyContent: 'center',
-          paddingLeft: 5,
-          mt: 5
         }}>
-        <Avatar sx={{ width: 100, height: 100 }} />
-        <Typography variant="h5">
-          {username}
-        </Typography>
+        <Stack direction={"column"}>
+          <Stack direction={"row"} sx={{ width: '60vw', justifyContent: 'space-between', alignItems: 'center' }}>
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
+              <Avatar sx={{ width: 100, height: 100 }} />
+              {name}
+            </Box>
+            <Typography variant="h5">
+              {gamesLogged} Games Logged
+            </Typography>
+          </Stack>
 
-        <Stack direction={"row"}>
-          {recentGames != undefined && recentGames.length > 0 &&
-            <GameCardList games={recentGames} handleError={() => { }} title="Recently Played" link={null} />}
+          <Stack direction={"column"} sx={{ m: 10 }}>
+            <Tabs>
+            </Tabs>
+
+            {recentGames != undefined && recentGames.length > 0 &&
+              <GameCardList games={recentGames} handleError={() => { }} title="Recently Played" link={null} />}
+          </Stack>
         </Stack>
       </Grid>
     </Box >

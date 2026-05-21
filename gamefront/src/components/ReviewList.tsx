@@ -14,17 +14,6 @@ type Props = {
   handleError: (e: any) => void,
 };
 export default function ReviewList({ game, reviews, setReviews, size, title, handleError }: Props) {
-  function deleteReview(review: Review) {
-    if (reviews == undefined)
-      return;
-    const index = reviews?.content.indexOf(review, 0);
-    if (index != undefined && index > -1) {
-      reviews.content.splice(index, 1);
-    }
-    const newTotal = Math.max(0, reviews.totalElements - 1);
-    setReviews(new Page<Review>(reviews.content, reviews.size, Math.max(0, reviews?.totalElements - 1), Math.ceil(newTotal / reviews?.size), reviews?.content.length === 0 ? true : reviews?.last));
-  }
-
   return (
     <Box sx={{ mt: "auto" }}>
       {reviews?.content.length != 0 &&
@@ -34,7 +23,7 @@ export default function ReviewList({ game, reviews, setReviews, size, title, han
           </Typography>
 
           {reviews != undefined && reviews.content.map((review) => {
-            return <ReviewComponent key={review.id} review={review} handleError={handleError} deleteReview={deleteReview} />
+            return <ReviewComponent key={review.id} review={review} handleError={handleError} allowEdit={false} />
           })}
 
           {reviews?.totalElements != undefined && reviews.totalElements > size &&

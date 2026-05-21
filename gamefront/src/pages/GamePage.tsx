@@ -68,9 +68,6 @@ const GamePage = () => {
     setAlert(errorMessage, 3000, "error");
   }
 
-
-
-
   function handleSaveAlert() {
     setAlert("Saved!", 3000, 'success')
   }
@@ -94,7 +91,6 @@ const GamePage = () => {
         sx={{
           alignItems: "stretch",
           justifyContent: "center",
-          paddingLeft: 5,
           mt: 5
         }}>
 
@@ -103,10 +99,10 @@ const GamePage = () => {
             style={{ display: 'block' }} />
         </Paper>
 
-        <Stack direction={"row"}>
+        <Stack direction={"row"} spacing={2}>
           <GameInfo game={game} platformList={platformList} />
 
-          <Box sx={{ width: '300px', height: '400px', display: 'flex' }}>
+          <Box sx={{ width: '300px', height: 'auto', display: 'flex' }}>
             <GameLogCard key={game?.id} game={game} cover={cover} handleSaveAlert={handleSaveAlert} handleError={handleError} />
           </Box>
         </Stack>

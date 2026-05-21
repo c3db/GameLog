@@ -10,6 +10,7 @@ import { type GameStatus } from "../models/GameStatusTypes.tsx";
 import ApiClient from "../api/ApiClient.tsx";
 import type { Game } from "../models/Game.tsx";
 import { useAuth } from "./Auth.tsx";
+import { Review } from "../models/Review.ts";
 
 type Props = {
   game: Game | undefined,
@@ -63,6 +64,8 @@ export default function GameLogDialog({ game, handleChange, cover, coverURL, ope
       setDisableButton(false);
       handleClose();
       handleSaveAlert();
+      setGameLog(new GameLog());
+      setDate(new Date());
     } catch (error) {
       handleError(error);
     }

@@ -12,9 +12,9 @@ type Props = {
 export default function GameCardList({ games, handleError, title, link }: Props) {
 
   return (
-    <Stack direction={"column"}>
+    <Stack direction={"column"} sx={{ textAlign: 'start' }}>
       {link == null &&
-        <Typography variant="h5" sx={{ textAlign: 'start' }}>
+        <Typography variant="h5">
           {title}
         </Typography>}
       {link != null &&
