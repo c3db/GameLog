@@ -4,6 +4,7 @@ import com.gamelog.dto.DiaryEntryDTO;
 import com.gamelog.dto.GameLogDTO;
 import com.gamelog.dto.GameStatusDTO;
 import com.gamelog.entity.GameStatus;
+import com.gamelog.entity.GameStatusTypes;
 import com.gamelog.entity.User;
 import com.gamelog.dto.UserInfoDTO;
 import com.gamelog.exception.GenericNotFoundException;
@@ -55,8 +56,18 @@ public class UserController {
         return diaryEntryRepository.findByUserId(userId, pageable);
     }
 
-    @GetMapping("{userId}/recentlyPlayed")
+    @GetMapping("/{userId}/recentlyPlayed")
     public Page<GameStatusDTO> getRecentlyPlayed(@PathVariable Long userId, Pageable pageable){
-        return gameStatusRepository.findByUserId(userId, pageable);
+        return gameStatusRepository.findByUserIdAndGameStatusNot(userId, GameStatusTypes.BACKLOG, pageable);
+    }
+
+    @GetMapping("/{userId}/gameLogCount")
+    public Integer getGameLogCount(@PathVariable Long userId){
+        return gameStatusRepository.countByUserIdAndGameStatusNot(userId, GameStatusTypes.BACKLOG);
+    }
+
+    @GetMapping("/{userId}/backlog")
+    public Page<GameStatusDTO> getBacklog(@PathVariable Long userId, Pageable pageable){
+        return gameStatusRepository.findByUserIdAndGameStatus(userId, GameStatusTypes.BACKLOG, pageable);
     }
 }

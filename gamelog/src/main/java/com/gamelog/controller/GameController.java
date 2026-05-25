@@ -2,6 +2,7 @@ package com.gamelog.controller;
 
 import com.gamelog.dto.*;
 import com.gamelog.entity.GameStatus;
+import com.gamelog.entity.GameStatusTypes;
 import com.gamelog.entity.Rating;
 import com.gamelog.entity.User;
 import com.gamelog.exception.GenericNotFoundException;
@@ -58,14 +59,21 @@ public class GameController {
 
     @GetMapping("/{gameId}/ratings")
     public RatingAverageAndCount getGameRating(@PathVariable @NonNull Long gameId){
-        Double ratingAverage = ratingRepository.calculateAverageRating(gameId);
-        Long ratingCount = ratingRepository.countByGameId(gameId);
+        Double ratingAverage = ratingRepository.calculateAverageRating(gameId, GameStatusTypes.BACKLOG);
+        Long ratingCount = ratingRepository.countByGameIdAndGameStatus_GameStatusNot(gameId, GameStatusTypes.BACKLOG);
 
         return new RatingAverageAndCount(ratingAverage, ratingCount);
     }
 
-    @GetMapping("/popular")
+    @GetMapping("/popularIGDB")
     public List<PopularGamesDTO> getPopularGames(@RequestParam int limit, @RequestParam int offset){
         return gameService.getPopularGames(limit, offset);
+    }
+
+    @GetMapping("/popular")
+    public Page<GameStatusDTO> getPopularGames(Pageable pageable){
+        Page<GameStatus> gameStatusPage = gameStatusRepository.findAll(pageable);
+
+        return gameStatusPage.map(GameStatusDTO::new);
     }
 }

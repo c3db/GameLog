@@ -15,10 +15,10 @@ public class User {
   private String username;
   @Column(name = "password")
   private String password;
+  @Column(name = "steamId")
+  private String steamId;
   @ManyToMany(fetch = FetchType.EAGER, cascade = CascadeType.ALL)
   private Set<Role> roles = new HashSet<>();
-//  @OneToMany(mappedBy = "id")
-//  private Set<Rating> ratings = new HashSet<>();
   @OneToMany(mappedBy = "id")
   private Set<Review> reviews = new HashSet<>();
   @OneToMany(mappedBy = "id")
@@ -29,13 +29,13 @@ public class User {
   public User() {
   }
 
-  public User(Long id, String username, String password, Set<Role> roles, Set<Review> reviews,
+  public User(Long id, String username, String password, String steamId, Set<Role> roles, Set<Review> reviews,
       Set<DiaryEntry> diaryEntries, Set<GameStatus> playedGames) {
     this.id = id;
     this.username = username;
     this.password = password;
+    this.steamId = steamId;
     this.roles = roles;
-//    this.ratings = ratings;
     this.reviews = reviews;
     this.diaryEntries = diaryEntries;
     this.playedGames = playedGames;
@@ -73,6 +73,14 @@ public class User {
     this.password = password;
   }
 
+  public String getSteamId() {
+    return steamId;
+  }
+
+  public void setSteamId(String steamId) {
+    this.steamId = steamId;
+  }
+
   public Set<Role> getRoles() {
     return roles;
   }
@@ -80,14 +88,6 @@ public class User {
   public void setRoles(Set<Role> roles) {
     this.roles = roles;
   }
-
-//  public Set<Rating> getRatings() {
-//    return ratings;
-//  }
-//
-//  public void setRatings(Set<Rating> ratings) {
-//    this.ratings = ratings;
-//  }
 
   public Set<Review> getReviews() {
     return reviews;

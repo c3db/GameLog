@@ -1,8 +1,6 @@
 package com.gamelog.service;
 
-import com.gamelog.dto.CoverDTO;
-import com.gamelog.dto.GameDTO;
-import com.gamelog.dto.PopularGamesDTO;
+import com.gamelog.dto.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.cache.Cache;
@@ -12,9 +10,11 @@ import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClient;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 @Service
 public class GameService {
@@ -28,12 +28,14 @@ public class GameService {
   private String clientId;
   private final RestClient restClient;
   private final RestClient popularityRestClient;
+  private final RestClient restClientIGDB;
   private final String fields = "fields id, name, slug, summary, cover, first_release_date, artworks," +
           " genres, platforms, involved_companies, dlcs, similar_games;\n";
   private final String ignore = "game_type != 1 & game_type != 2 & game_type != 3 & game_type != 5 & game_type != 7 & game_type != 13 & game_type != 14;";
 
   public GameService(RestClient.Builder builder) {
     this.restClient = builder.baseUrl("https://api.igdb.com/v4/games").build();
+    this.restClientIGDB = builder.baseUrl("https://api.igdb.com/v4/external_games").build();
     this.popularityRestClient = builder.baseUrl("https://api.igdb.com/v4/popularity_primitives").build();
   }
 
@@ -116,5 +118,52 @@ public class GameService {
     storeSlug(game);
 
     return game;
+  }
+
+
+  public List<GameDTO> searchByIds(List<Long> gameIds) {
+    String ids = gameIds.stream()
+            .filter(Objects::nonNull)
+            .distinct()
+            .map(String::valueOf)
+            .collect(Collectors.joining(","));
+
+
+    String body = fields + "where id = (%s);".formatted(ids);
+
+    return this.restClient.post().body(body)
+                    .header("Client-ID", clientId)
+                    .header("Authorization", "Bearer " + oAuthService.getToken())
+                    .retrieve().body(new ParameterizedTypeReference<List<GameDTO>>() {
+                    });
+  }
+
+  public List<ExternalGame> getExternalGames(List<String> gameIds){
+    String ids = gameIds.stream()
+            .map(id -> "\"" + id + "\"")
+            .collect(Collectors.joining(","));
+
+    String body = " fields game,uid;\nwhere uid = (%s) & external_game_source = 1;".formatted(ids);
+
+    return this.restClientIGDB.post().body(body)
+            .header("Client-ID", clientId)
+            .header("Authorization", "Bearer " + oAuthService.getToken())
+            .retrieve().body(new ParameterizedTypeReference<List<ExternalGame>>() {});
+  }
+
+  public List<GameDTO> getGamesFromSteam(SteamResponse<SteamRecentlyPlayed> steamResponse){
+    SteamRecentlyPlayed recentlyPlayed = steamResponse.getResponse();
+
+    List<String> ids = steamResponse.getResponse()
+            .getGames()
+            .stream()
+            .map(SteamGame::getAppid)
+            .toList();
+
+    List<ExternalGame> externalGames = getExternalGames(ids);
+
+    List<Long> externalGamesIds = externalGames.stream().map(ExternalGame::getGame).toList();
+
+    return searchByIds(externalGamesIds);
   }
 }
