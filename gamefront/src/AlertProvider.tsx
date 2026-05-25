@@ -7,7 +7,7 @@ type AlertContextType = {
   alertMessage: string;
   alertTime: number;
   severity: string;
-  setAlert: (alertMessage: string, alertTime: number, variant: string) => void;
+  setAlert: (error: any, alertTime: number, variant: string) => void;
 }
 
 const AlertContext = createContext<AlertContextType | undefined>(undefined);
@@ -18,10 +18,16 @@ const AlertProvider: React.FC<{ children?: ReactNode }> = ({ children }) => {
   const [alertTime, setAlertTime] = useState(0);
   const [severity, setSeverity] = useState("");
 
-  const setAlert = (alertMessage: string, alertTime: number, severity: string) => {
+  const setAlert = (error: any, alertTime: number, severity: string) => {
     setAlertVisible(true);
-    setAlertMessage(alertMessage);
     setSeverity(severity);
+    let errorMessage: string = "";
+    if (error instanceof Error) {
+      errorMessage = error.message;
+    } else if (typeof error == "string") {
+      errorMessage = error;
+    }
+    setAlertMessage(errorMessage);
     setTimeout(() => {
       setAlertVisible(false);
       setAlertMessage("")

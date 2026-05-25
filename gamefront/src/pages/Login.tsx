@@ -44,9 +44,6 @@ const Login = () => {
         display: 'flex',
         justifyContent: 'center',
         alignItems: 'center',
-        height: '100vh',
-        width: '100vw',
-        position: 'relative'
       }}>
       <Stack spacing={5}
         sx={{ '--hue': Math.min(password.length * 10, 120) }}>

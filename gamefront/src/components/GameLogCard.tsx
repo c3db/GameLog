@@ -3,7 +3,6 @@ import ApiClient from "../api/ApiClient";
 import type { Game } from "../models/Game";
 import { GameLog } from "../models/GameLog";
 import { Box, Button, Card, Typography, type SelectChangeEvent } from "@mui/material";
-import { GameStatusTypes, type GameStatus } from "../models/GameStatusTypes";
 import type { RatingStats } from "../models/RatingStats";
 import StarIcon from '@mui/icons-material/Star';
 import type { Cover } from "../models/Cover";
@@ -11,6 +10,7 @@ import GameLogSelect from "./GameLogSelect";
 import GameRating from "./GameRating";
 import GameLogDialog from "./GameLogDialog";
 import { useAuth } from "./Auth";
+import { GameStatus, type GameStatusTypes } from "../models/GameStatusTypes";
 
 
 const ITEM_HEIGHT = 48;
@@ -63,12 +63,12 @@ export default function GameLogCard({ game, cover, handleSaveAlert, handleError 
     getData();
   }, [game])
 
-  const handleChange = (gameStatus: GameStatus, rating: number) => {
+  const handleChange = (gameStatus: GameStatusTypes, rating: number) => {
     setGameLog(new GameLog(gameLog.id, game?.id, gameStatus, rating));
     setSave(true);
   }
 
-  const handleGameStatusChange = (gameStatus: SelectChangeEvent<GameStatus>) => {
+  const handleGameStatusChange = (gameStatus: SelectChangeEvent<GameStatusTypes>) => {
     setGameLog(new GameLog(gameLog?.id, game?.id, gameStatus.target.value, gameLog?.rating));
     setSave(true);
   }
@@ -76,11 +76,13 @@ export default function GameLogCard({ game, cover, handleSaveAlert, handleError 
   const handleSave = async () => {
     setSave(false);
     try {
-      if (gameLog.gameStatus == GameStatusTypes.NOT_PLAYED) {
+      if (gameLog.gameStatus == GameStatus.NOT_PLAYED) {
         apiClient.apiDelete("/api/gameStatuses", gameLog.id.toString());
         setGameLog(new GameLog());
         handleSaveAlert();
       } else {
+        if (gameLog.gameStatus == GameStatus.BACKLOG)
+          gameLog.rating = 0;
         await apiClient.apiPost<JSON>("/api/gameLogs", JSON.stringify({ gameId: game?.id, gameStatus: gameLog.gameStatus, rating: gameLog.rating }));
         handleSaveAlert();
       }
@@ -107,7 +109,7 @@ export default function GameLogCard({ game, cover, handleSaveAlert, handleError 
       <Box sx={{ display: 'flex', flexDirection: 'row', width: '100%', height: '20%' }}>
         <Box
           sx={{ display: 'flex', width: '100%' }}>
-          <GameLogSelect gameLog={gameLog} handleChange={handleGameStatusChange} menuProps={menuProps} />
+          <GameLogSelect gameLog={gameLog} handleChange={handleGameStatusChange} diary={false} />
         </Box>
         <Box sx={{ display: 'flex', alignItems: 'center' }}>
           <GameRating gameLog={gameLog} handleChange={handleRatingChange} />
@@ -129,10 +131,10 @@ export default function GameLogCard({ game, cover, handleSaveAlert, handleError 
         </Button>
       }
       <Button fullWidth variant="contained" onClick={handleOpen}>
-        Review or Add To Diary
+        Review and/or Log
       </Button>
       <GameLogDialog game={game} handleChange={handleChange} cover={cover}
-        coverURL={coverURL} open={open} handleClose={handleClose} menuProps={menuProps}
+        coverURL={coverURL} open={open} handleClose={handleClose}
         handleSaveAlert={handleSaveAlert} handleError={handleError} />
     </Card >
   )

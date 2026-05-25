@@ -61,11 +61,7 @@ const GamePage = () => {
   }
 
   function handleError(error: any) {
-    let errorMessage: string = "";
-    if (error instanceof Error) {
-      errorMessage = error.message;
-    }
-    setAlert(errorMessage, 3000, "error");
+    setAlert(error, 3000, "error");
   }
 
   function handleSaveAlert() {
@@ -81,9 +77,8 @@ const GamePage = () => {
       sx={{
         display: 'flex',
         justifyContent: 'center',
-        alignItems: 'center',
+        alignItems: 'flex-start',
         position: 'relative',
-        mt: 5
       }}>
       <Grid
         container
@@ -91,7 +86,6 @@ const GamePage = () => {
         sx={{
           alignItems: "stretch",
           justifyContent: "center",
-          mt: 5
         }}>
 
         <Paper elevation={0} sx={{ backgroundColor: 'inherit' }}>
@@ -107,9 +101,10 @@ const GamePage = () => {
           </Box>
         </Stack>
         <Stack spacing={5}>
-          <ReviewList game={game} reviews={reviews} setReviews={setReviews} title="Recent Reviews" size={size} handleError={handleError} />
-
-          <ReviewPagination game={game} reviews={userReview} title="Your Reviews" setReviews={setUserReview} size={userReviewSize} handleError={handleError} />
+          {reviews?.content.length != 0 &&
+            <ReviewList game={game} reviews={reviews} setReviews={setReviews} title="Recent Reviews" size={size} handleError={handleError} />}
+          {userReview?.content.length != 0 &&
+            <ReviewPagination game={game} reviews={userReview} title="Your Reviews" setReviews={setUserReview} size={userReviewSize} handleError={handleError} />}
         </Stack>
       </Grid >
     </Box >

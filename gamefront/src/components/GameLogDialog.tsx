@@ -1,29 +1,26 @@
 import { Box, Button, Dialog, DialogContent, DialogTitle, Paper, Stack, TextField, type SelectChangeEvent } from "@mui/material"
 import type { Cover } from "../models/Cover"
 import { GameLog } from "../models/GameLog"
-import MenuProps from "@mui/material/Menu";
 import GameLogSelect from "./GameLogSelect";
 import GameRating from "./GameRating";
 import { Colors } from "../Colors.tsx";
 import { useState } from "react";
-import { type GameStatus } from "../models/GameStatusTypes.tsx";
+import { type GameStatusTypes } from "../models/GameStatusTypes.tsx";
 import ApiClient from "../api/ApiClient.tsx";
 import type { Game } from "../models/Game.tsx";
 import { useAuth } from "./Auth.tsx";
-import { Review } from "../models/Review.ts";
 
 type Props = {
   game: Game | undefined,
-  handleChange: (a: GameStatus, b: number) => void;
+  handleChange: (a: GameStatusTypes, b: number) => void;
   cover: Cover | undefined,
   open: boolean,
   handleClose: () => void,
   coverURL: string,
-  menuProps: Partial<typeof MenuProps>,
   handleSaveAlert: () => void,
   handleError: (e: any) => void,
 };
-export default function GameLogDialog({ game, handleChange, cover, coverURL, open, handleClose, menuProps, handleSaveAlert, handleError }: Props) {
+export default function GameLogDialog({ game, handleChange, cover, coverURL, open, handleClose, handleSaveAlert, handleError }: Props) {
   const { token } = useAuth();
   const apiClient = new ApiClient(import.meta.env.VITE_SERVER, token ?? "");
   const [newGameLog, setGameLog] = useState(new GameLog());
@@ -31,7 +28,7 @@ export default function GameLogDialog({ game, handleChange, cover, coverURL, ope
   const [review, setReview] = useState<string>();
   const [disableButton, setDisableButton] = useState(true);
 
-  const handleStatusChange = (gameStatus: SelectChangeEvent<GameStatus>,) => {
+  const handleStatusChange = (gameStatus: SelectChangeEvent<GameStatusTypes>,) => {
     setGameLog((new GameLog(-1, game?.id, gameStatus.target.value, -1)));
     setDisableButton(false);
   }
@@ -83,7 +80,7 @@ export default function GameLogDialog({ game, handleChange, cover, coverURL, ope
           <Stack direction={"column"} spacing={2}>
             <Box
               sx={{ display: 'flex', width: '100%' }}>
-              <GameLogSelect gameLog={newGameLog} handleChange={handleStatusChange} menuProps={menuProps} />
+              <GameLogSelect gameLog={newGameLog} handleChange={handleStatusChange} diary={true} />
             </Box>
             <Box sx={{ display: 'flex', alignItems: 'center' }}>
               <GameRating gameLog={newGameLog} handleChange={handleRatingChange} />

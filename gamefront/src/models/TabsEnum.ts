@@ -1,6 +1,7 @@
-export const Tabs = {
+export const TabEnum = {
   profile: 'profile',
   games: 'games',
-  diary: 'diary',
   backlog: 'backlog',
 } as const;
+
+export type TabType = typeof TabEnum[keyof typeof TabEnum]

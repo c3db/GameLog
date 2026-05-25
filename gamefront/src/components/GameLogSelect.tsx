@@ -1,27 +1,28 @@
 import { Box, MenuItem, Select, Typography, type SelectChangeEvent } from "@mui/material";
 import type { GameLog } from "../models/GameLog";
-import { GameStatusLabels, GameStatusTypes, type GameStatus } from "../models/GameStatusTypes";
-import MenuProps from "@mui/material/Menu";
 import { Colors } from "../Colors.tsx";
+import { GameDiaryStatus, GameDiaryStatusLabels, GameStatus, GameStatusLabels, type GameStatusTypes } from "../models/GameStatusTypes.tsx";
+import { useState } from "react";
 
 type Props = {
   gameLog: GameLog,
-  handleChange: (e: SelectChangeEvent<GameStatus>) => void,
-  menuProps: Partial<typeof MenuProps>,
+  diary: boolean,
+  handleChange: (e: SelectChangeEvent<GameStatusTypes>) => void,
 }
-export default function GameLogSelect({ gameLog, handleChange, menuProps }: Props) {
+export default function GameLogSelect({ gameLog, diary, handleChange }: Props) {
+  const initialStatus = diary ? GameStatus.PLAYED : GameStatus.NOT_PLAYED;
+  const [status, setStatus] = useState<GameStatusTypes>(initialStatus);
   return (
     <Select
-      value={gameLog?.gameStatus ?? GameStatusTypes.NOT_PLAYED}
+      value={gameLog?.gameStatus ?? status}
       onChange={handleChange}
-      MenuProps={menuProps}
       sx={{ color: 'white', width: '100%' }}
       renderValue={(selected) => (
         <Box sx={{ width: '100%' }}>
-          <Typography sx={{ whiteSpace: 'normal', width: '100%' }}> {GameStatusLabels[selected]} </Typography>
+          <Typography sx={{ whiteSpace: 'normal', width: '100%' }}> {diary ? GameDiaryStatusLabels[selected] : GameStatusLabels[selected]} </Typography>
         </Box>
       )}>
-      {(Object.keys(GameStatusTypes) as Array<GameStatus>).map((statusType) => (
+      {(Object.keys(diary ? GameDiaryStatus : GameStatus) as Array<GameStatusTypes>).map((statusType) => (
         <MenuItem
           sx={{
             backgroundColor: Colors.background,
@@ -37,7 +38,7 @@ export default function GameLogSelect({ gameLog, handleChange, menuProps }: Prop
           }}
           key={statusType}
           value={statusType}>
-          {GameStatusLabels[statusType]}
+          {diary ? GameDiaryStatusLabels[statusType] : GameStatusLabels[statusType]}
         </MenuItem>
       ))}
     </Select>

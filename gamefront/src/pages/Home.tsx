@@ -2,7 +2,6 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router";
 import { jwtDecode, type JwtPayload } from "jwt-decode";
 import Box from '@mui/material/Box';
-import TopBar from "../components/TopBar";
 import ApiClient from "../api/ApiClient";
 import { PopularGame } from "../models/PopularGame";
 import type { Game } from "../models/Game";
@@ -10,9 +9,11 @@ import GameCardList from "../components/GameCardList";
 import { Stack } from "@mui/material";
 import type { Page } from "../models/Page";
 import { useAuth } from "../components/Auth";
+import { useAlert } from "../AlertProvider";
 
 const Home = () => {
   const { token } = useAuth();
+  const { setAlert } = useAlert();
   const apiClient = new ApiClient(import.meta.env.VITE_SERVER, token ?? "");
   const [isAdmin, setIsAdmin] = useState(false);
   const [limit, setLimit] = useState(10);
@@ -22,12 +23,11 @@ const Home = () => {
   const [errorMessage, setMessage] = useState("");
   const size = '10';
   const navigate = useNavigate();
-  const [alert, setAlert] = useState(false);
 
   const getData = async () => {
     try {
       const popularGamesPromise = apiClient.apiGet<Page<number[]>>("/api/ratings/popularGames", null, new URLSearchParams({ "size": size, "offset": '0' }));
-      const popularGamesIGDBPromise = apiClient.apiGet<PopularGame[]>("/api/games/popular", null, new URLSearchParams({ "limit": limit.toString(), "offset": offset.toString() }));
+      const popularGamesIGDBPromise = apiClient.apiGet<PopularGame[]>("/api/games/popularIGDB", null, new URLSearchParams({ "limit": limit.toString(), "offset": offset.toString() }));
 
       const [popularGames, popularGamesIGDB] = await Promise.all([
         popularGamesPromise,
@@ -49,12 +49,9 @@ const Home = () => {
         Promise.all(igdbGamePromises)
       ]);
 
-      console.log(igdbGames);
-
       setGames(games);
       setGamesIGDB(igdbGames);
     } catch (error) {
-      console.log(error);
       handleError(error);
     }
   }
@@ -64,9 +61,7 @@ const Home = () => {
     if (error instanceof Error) {
       errorMessage = error.message;
     }
-    setMessage(errorMessage);
-    setAlert(true);
-    setTimeout(() => setAlert(false), 3000);
+    setAlert(errorMessage, 3000, 'error');
   }
 
   function checkDate(decodedToken: JwtPayload) {

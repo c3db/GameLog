@@ -1,12 +1,12 @@
-import { GameStatusTypes, type GameStatus } from "./GameStatusTypes";
+import { GameStatus, type GameStatusTypes } from "./GameStatusTypes";
 
 export class GameLog {
   id: number;
   gameId: number;
-  gameStatus: GameStatus;
+  gameStatus: GameStatusTypes;
   rating: number;
 
-  constructor(id?: number, gameId?: number, gameStatus?: GameStatus, rating?: number) {
+  constructor(id?: number, gameId?: number, gameStatus?: GameStatusTypes, rating?: number) {
     if (!id) {
       this.id = -1;
     } else {
@@ -18,7 +18,7 @@ export class GameLog {
       this.gameId = gameId;
     }
     if (!gameStatus) {
-      this.gameStatus = GameStatusTypes.NOT_PLAYED;
+      this.gameStatus = GameStatus.NOT_PLAYED;
     } else {
 
       this.gameStatus = gameStatus;
@@ -31,7 +31,7 @@ export class GameLog {
     }
   }
 
-  setGameStatusType(gameStatus: GameStatus) {
+  setGameStatusType(gameStatus: GameStatusTypes) {
     this.gameStatus = gameStatus;
   }
 

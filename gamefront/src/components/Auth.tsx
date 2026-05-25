@@ -1,5 +1,4 @@
-import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
-import { useNavigate } from "react-router";
+import { createContext, useContext, useState, type ReactNode } from "react";
 
 type AuthContextType = {
   isAuthenticated: boolean;
