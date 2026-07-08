@@ -36,25 +36,28 @@ const GamePage = () => {
     try {
       const game = await apiClient.apiGet<Game>("/api/games/slug", slug.slug ?? null, null);
       setGame(game);
-      const coverPromise = apiClient.apiGet<Cover>("/api/covers", game.cover, null);
-      const reviewsPromise = apiClient.apiGet<Page<Review>>("/api/games/" + game.id + "/reviews", null, new URLSearchParams({ "sort": "date,desc", "size": size.toString(), "page": page.toString() }));
-      const userReviewPromise = apiClient.apiGet<Page<Review>>("/api/reviews/game", game.id.toString(), new URLSearchParams({ "sort": "date,desc", "size": userReviewSize.toString(), "page": '0' }));
+      if (game.cover != null) {
+        const coverPromise = apiClient.apiGet<Cover>("/api/covers", game.cover, null);
+        const reviewsPromise = apiClient.apiGet<Page<Review>>("/api/games/" + game.id + "/reviews", null, new URLSearchParams({ "sort": "date,desc", "size": size.toString(), "page": page.toString() }));
+        const userReviewPromise = apiClient.apiGet<Page<Review>>("/api/reviews/game", game.id.toString(), new URLSearchParams({ "sort": "date,desc", "size": userReviewSize.toString(), "page": '0' }));
 
-      const platformListPromise = game.platforms.map((p: any) =>
-        apiClient.apiGet<Platform>("/api/platforms", p.toString(), null)
-      );
+        const platformListPromise = game.platforms.map((p: any) =>
+          apiClient.apiGet<Platform>("/api/platforms", p.toString(), null)
+        );
 
-      const [cover, platformList, reviewsData, userReview] = await Promise.all([
-        coverPromise,
-        Promise.all(platformListPromise),
-        reviewsPromise,
-        userReviewPromise
-      ])
+        const [cover, platformList, reviewsData, userReview] = await Promise.all([
+          coverPromise,
+          Promise.all(platformListPromise),
+          reviewsPromise,
+          userReviewPromise
+        ])
 
-      setCover(cover);
-      setPlatforms(platformList);
-      setReviews(reviewsData);
-      setUserReview(userReview);
+        setCover(cover);
+        setPlatforms(platformList);
+        setReviews(reviewsData);
+        setUserReview(userReview);
+      }
+
     } catch (error) {
       handleError(error);
     }
@@ -96,15 +99,15 @@ const GamePage = () => {
         <Stack direction={"row"} spacing={2}>
           <GameInfo game={game} platformList={platformList} />
 
-          <Box sx={{ width: '300px', height: 'auto', display: 'flex' }}>
+          <Box sx={{ minWidth: '15vw', height: 'auto', display: 'flex', }}>
             <GameLogCard key={game?.id} game={game} cover={cover} handleSaveAlert={handleSaveAlert} handleError={handleError} />
           </Box>
         </Stack>
         <Stack spacing={5}>
-          {reviews?.content.length != 0 &&
-            <ReviewList game={game} reviews={reviews} setReviews={setReviews} title="Recent Reviews" size={size} handleError={handleError} />}
-          {userReview?.content.length != 0 &&
-            <ReviewPagination game={game} reviews={userReview} title="Your Reviews" setReviews={setUserReview} size={userReviewSize} handleError={handleError} />}
+          {reviews?.content.length != undefined && reviews?.content.length > 0 && reviews?.content.length != undefined &&
+            < ReviewList game={game} reviews={reviews} setReviews={setReviews} title="Recent Reviews" size={size} handleError={handleError} />}
+          {userReview?.content.length != undefined && userReview?.content.length > 0 &&
+            < ReviewPagination game={game} reviews={userReview} title="Your Reviews" setReviews={setUserReview} size={userReviewSize} handleError={handleError} />}
         </Stack>
       </Grid >
     </Box >

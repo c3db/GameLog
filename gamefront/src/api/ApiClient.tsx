@@ -25,7 +25,7 @@ class ApiClient {
 
     if (!response.ok) {
       const error = await response.json();
-      throw new Error(error.error);
+      throw new Error(error.title);
     }
 
     try {
@@ -50,6 +50,35 @@ class ApiClient {
     return response;
   }
 
+  async apiPatch(path: string, pathVariable: string, body: BodyInit) {
+    if (this.token == null || this.token == undefined) {
+      return;
+    }
+    let headers;
+    headers = new Headers({
+      'Authorization': 'Bearer ' + this.token,
+      'Content-Type': 'application/json',
+
+    })
+
+    const patchUrl = this.url + path + '/' + pathVariable;
+
+    const response: Response = await fetch(patchUrl, {
+      method: 'PATCH',
+      headers: headers,
+      body: body,
+    });
+
+    if (!response.ok) {
+      const error = await response.json();
+      throw new Error(error.title);
+    }
+
+    const text = await response.text();
+
+    return JSON.parse(text);
+  }
+
   async apiPost<T>(path: string, body: BodyInit): Promise<T | null> {
     let headers;
     if (this.token) {
@@ -72,7 +101,7 @@ class ApiClient {
 
     if (!response.ok) {
       const error = await response.json();
-      throw new Error(error.error);
+      throw new Error(error.title);
     }
 
     const text = await response.text();

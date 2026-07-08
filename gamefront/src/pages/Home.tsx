@@ -20,7 +20,6 @@ const Home = () => {
   const [offset, setOffset] = useState(0);
   const [games, setGames] = useState<Game[]>();
   const [gamesIGDB, setGamesIGDB] = useState<Game[]>();
-  const [errorMessage, setMessage] = useState("");
   const size = '10';
   const navigate = useNavigate();
 

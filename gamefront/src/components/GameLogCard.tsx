@@ -102,10 +102,11 @@ export default function GameLogCard({ game, cover, handleSaveAlert, handleError 
 
   const handleClose = () => {
     setOpen(false);
+    setSave(false);
   }
 
   return (
-    <Card sx={{ backgroundColor: 'inherit' }}>
+    <Card sx={{ backgroundColor: 'inherit', width: '100%' }}>
       <Box sx={{ display: 'flex', flexDirection: 'row', width: '100%', height: '20%' }}>
         <Box
           sx={{ display: 'flex', width: '100%' }}>
@@ -117,10 +118,9 @@ export default function GameLogCard({ game, cover, handleSaveAlert, handleError 
       </Box>
       <Box>
 
-        {ratingStats?.average && ratingStats.count && <Typography sx={{ color: 'white' }}>
+        {ratingStats != undefined && ratingStats.count > 0 && <Typography sx={{ color: 'white' }}>
           Average {ratingStats?.average} <StarIcon /> from {ratingStats?.count ?? 0} ratings
         </Typography>}
-
       </Box>
       {!save && <Button fullWidth variant="outlined">
         Save
@@ -131,8 +131,9 @@ export default function GameLogCard({ game, cover, handleSaveAlert, handleError 
         </Button>
       }
       <Button fullWidth variant="contained" onClick={handleOpen}>
-        Review and/or Log
+        Log and Review
       </Button>
+
       <GameLogDialog game={game} handleChange={handleChange} cover={cover}
         coverURL={coverURL} open={open} handleClose={handleClose}
         handleSaveAlert={handleSaveAlert} handleError={handleError} />

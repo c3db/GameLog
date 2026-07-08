@@ -33,7 +33,7 @@ export default function SteamDialog({ open, handleClose }: Props) {
           onChange={(e) => {
             setSteamId(e.target.value);
           }} onKeyDown={(e) => {
-            if (e.key == 'Enter') {
+            if (e.key == 'Enter' && steamid?.length != null) {
               postData();
             }
           }}

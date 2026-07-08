@@ -6,6 +6,9 @@ import type { User } from "../models/User";
 import { useEffect, useState } from "react";
 import { useAuth } from "./Auth";
 import { useNavigate } from "react-router";
+import type { SteamPlayers } from "../models/SteamPlayers";
+import type { SteamUser } from "../models/SteamUser";
+import type { Response } from "../models/Response";
 
 type Props = {
   review: Review | undefined,
@@ -18,6 +21,7 @@ export default function ReviewComponent({ review, handleError, allowEdit, delete
   const { username } = useAuth();
   const apiClient = new ApiClient(import.meta.env.VITE_SERVER, token ?? "");
   const [user, setUser] = useState<User>();
+  const [steamUser, setSteamUser] = useState<SteamUser>();
   const [rating, setRating] = useState(review?.rating ?? 0);
   const navigate = useNavigate();
 
@@ -31,6 +35,11 @@ export default function ReviewComponent({ review, handleError, allowEdit, delete
       const [userData] = await Promise.all([
         userPromise
       ]);
+
+      if (userData.steamid != null) {
+        const steamResponse = await apiClient.apiGet<Response<SteamPlayers>>("/api/steam/user", userData.steamid.toString(), null);
+        setSteamUser(steamResponse.response.players.at(0));
+      }
 
       setUser(userData);
     } catch (error) {
@@ -62,9 +71,9 @@ export default function ReviewComponent({ review, handleError, allowEdit, delete
       <Stack>
         <Stack direction={"row"}>
           <Button onClick={() => {
-            navigate("/user/" + user?.username);
+            navigate("/users/" + user?.username);
           }}>
-            <Avatar />
+            <Avatar src={steamUser?.avatarfull} />
           </Button>
           <Typography variant="body1" sx={{ width: '40vw', textAlign: 'start', alignSelf: 'center', ml: 1 }}>
             {'Review by ' + (user?.username ?? '')}

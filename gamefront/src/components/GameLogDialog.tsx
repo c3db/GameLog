@@ -25,44 +25,43 @@ export default function GameLogDialog({ game, handleChange, cover, coverURL, ope
   const apiClient = new ApiClient(import.meta.env.VITE_SERVER, token ?? "");
   const [newGameLog, setGameLog] = useState(new GameLog());
   const [date, setDate] = useState(new Date());
+  const [rating, setRating] = useState<number>(0);
   const [review, setReview] = useState<string>();
   const [disableButton, setDisableButton] = useState(true);
 
   const handleStatusChange = (gameStatus: SelectChangeEvent<GameStatusTypes>,) => {
-    setGameLog((new GameLog(-1, game?.id, gameStatus.target.value, -1)));
+    setGameLog((new GameLog(-1, game?.id, gameStatus.target.value, rating)));
     setDisableButton(false);
   }
 
   const handleRatingChange = (newValue: number | null) => {
     setGameLog((new GameLog(-1, game?.id, newGameLog.gameStatus, newValue ?? 0)));
-    setDisableButton(false);
+    setRating(newValue ?? 0);
   }
 
-  const handleDiary = async () => {
+  const handleLogAndReview = async () => {
     setDisableButton(true);
     try {
-      if (newGameLog.rating == 0) {
-        throw new DOMException("Rating can't be 0");
+      if (newGameLog.rating != 0) {
+        const logPost = apiClient.apiPost("/api/gameLogs", JSON.stringify({ gameId: game?.id, gameStatus: newGameLog.gameStatus, rating: newGameLog.rating }));
+
+
+        await Promise.all([
+          logPost,
+        ])
+
+        handleChange(newGameLog.gameStatus, newGameLog.rating);
       }
-      const diaryPost = apiClient.apiPost("/api/diaryEntries", JSON.stringify({ gameId: game?.id, gameStatus: newGameLog.gameStatus, rating: newGameLog.rating, date: date }));
-      const logPost = apiClient.apiPost("/api/gameLogs", JSON.stringify({ gameId: game?.id, gameStatus: newGameLog.gameStatus, rating: newGameLog.rating }));
-
-      await Promise.all([
-        diaryPost,
-        logPost,
-      ])
-
-      handleChange(newGameLog.gameStatus, newGameLog.rating);
 
       if (review != null && review.length > 0) {
-        const reviewPost = await apiClient.apiPost("/api/reviews", JSON.stringify({ review: review, gameId: game?.id, rating: newGameLog.rating, date }));
+        await apiClient.apiPost("/api/reviews", JSON.stringify({ review: review, gameId: game?.id, rating: newGameLog.rating, date }));
       }
 
-      setDisableButton(false);
       handleClose();
       handleSaveAlert();
       setGameLog(new GameLog());
       setDate(new Date());
+      setReview(undefined);
     } catch (error) {
       handleError(error);
     }
@@ -86,7 +85,7 @@ export default function GameLogDialog({ game, handleChange, cover, coverURL, ope
               <GameRating gameLog={newGameLog} handleChange={handleRatingChange} />
             </Box>
           </Stack>
-          <Button fullWidth variant="contained" onClick={handleDiary} disabled={disableButton}>
+          <Button fullWidth variant="contained" onClick={handleLogAndReview} disabled={disableButton}>
             Save
           </Button>
         </Stack>

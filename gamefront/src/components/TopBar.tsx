@@ -77,7 +77,7 @@ export default function TopBar() {
               <TextField placeholder='Search' sx={{ mb: 1, input: { color: 'white' } }} onChange={(e) => {
                 setSearch(e.target.value);
               }} onKeyDown={(e) => {
-                if (e.key == 'Enter') {
+                if (e.key == 'Enter' && search.length != 0) {
                   navigate('/search/' + search.replace(/ /g, '+'));
                 }
               }} />
