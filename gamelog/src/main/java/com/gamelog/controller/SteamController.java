@@ -41,7 +41,7 @@ public class SteamController {
     }
 
     @GetMapping("/user/{steamid}")
-    public SteamResponse<Players> getSteamUser(@PathVariable Long steamid){
+    public SteamResponse<Players> getSteamUser(@PathVariable String steamid){
         return steamService.getSteamUser(steamid);
     }
 
@@ -53,6 +53,12 @@ public class SteamController {
         if(userOptional.isEmpty()){
             throw new GenericNotFoundException("User not found.");
         }
+
+        SteamResponse<Players> player = steamService.getSteamUser(steamUser.getSteamid());
+        if(player.getResponse().getPlayers().isEmpty()){
+            throw new RuntimeException("Invalid steamid");
+        }
+
         User user = userOptional.get();
 
         user.setSteamId(steamUser.getSteamid());

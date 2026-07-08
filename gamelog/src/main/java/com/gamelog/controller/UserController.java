@@ -1,9 +1,6 @@
 package com.gamelog.controller;
 
-import com.gamelog.dto.DiaryEntryDTO;
-import com.gamelog.dto.GameLogDTO;
 import com.gamelog.dto.GameStatusDTO;
-import com.gamelog.entity.GameStatus;
 import com.gamelog.entity.GameStatusTypes;
 import com.gamelog.entity.User;
 import com.gamelog.dto.UserInfoDTO;
@@ -26,8 +23,6 @@ public class UserController {
     @Autowired
     private ReviewRepository reviewRepository;
     @Autowired
-    private DiaryEntryRepository diaryEntryRepository;
-    @Autowired
     private GameStatusRepository gameStatusRepository;
 
     @GetMapping
@@ -49,11 +44,6 @@ public class UserController {
         }
 
         return new UserInfoDTO(userOptional.get());
-    }
-
-    @GetMapping("/{userId}/diaryEntries")
-    public Page<DiaryEntryDTO> getDiaryEntries(@PathVariable Long userId, Pageable pageable){
-        return diaryEntryRepository.findByUserId(userId, pageable);
     }
 
     @GetMapping("/{userId}/recentlyPlayed")

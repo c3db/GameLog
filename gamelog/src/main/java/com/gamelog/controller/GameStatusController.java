@@ -1,11 +1,9 @@
 package com.gamelog.controller;
 
 
-import com.gamelog.dto.GameLogDTO;
 import com.gamelog.dto.GameStatusDTO;
 import com.gamelog.dto.GameStatusForm;
 import com.gamelog.entity.GameStatus;
-import com.gamelog.entity.Rating;
 import com.gamelog.entity.User;
 import com.gamelog.exception.GenericNotFoundException;
 import com.gamelog.repository.GameStatusRepository;

@@ -1,6 +1,8 @@
 package com.gamelog.entity;
 
 import jakarta.persistence.*;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
 
 import java.util.HashSet;
 import java.util.Set;
@@ -12,8 +14,11 @@ public class User {
   @GeneratedValue(strategy = GenerationType.IDENTITY)
   private Long id;
   @Column(name = "username", unique = true)
+  @NotBlank
   private String username;
   @Column(name = "password")
+  @NotBlank
+  @Size(min = 8)
   private String password;
   @Column(name = "steamId")
   private String steamId;
@@ -22,22 +27,19 @@ public class User {
   @OneToMany(mappedBy = "id")
   private Set<Review> reviews = new HashSet<>();
   @OneToMany(mappedBy = "id")
-  private Set<DiaryEntry> diaryEntries = new HashSet<>();
-  @OneToMany(mappedBy = "id")
   private Set<GameStatus> playedGames = new HashSet<>();
 
   public User() {
   }
 
   public User(Long id, String username, String password, String steamId, Set<Role> roles, Set<Review> reviews,
-      Set<DiaryEntry> diaryEntries, Set<GameStatus> playedGames) {
+              Set<GameStatus> playedGames) {
     this.id = id;
     this.username = username;
     this.password = password;
     this.steamId = steamId;
     this.roles = roles;
     this.reviews = reviews;
-    this.diaryEntries = diaryEntries;
     this.playedGames = playedGames;
   }
 
@@ -95,14 +97,6 @@ public class User {
 
   public void setReviews(Set<Review> reviews) {
     this.reviews = reviews;
-  }
-
-  public Set<DiaryEntry> getDiaryEntries() {
-    return diaryEntries;
-  }
-
-  public void setDiaryEntries(Set<DiaryEntry> diaryEntries) {
-    this.diaryEntries = diaryEntries;
   }
 
   public Set<GameStatus> getPlayedGames() {

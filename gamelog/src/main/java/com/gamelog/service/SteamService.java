@@ -40,7 +40,7 @@ public class SteamService {
     }
 
 
-    public SteamResponse<Players> getSteamUser(Long steamid){
+    public SteamResponse<Players> getSteamUser(String steamid){
          return this.restClient.get().uri(uriBuilder -> uriBuilder
                 .path("/ISteamUser/GetPlayerSummaries/v0002")
                 .queryParam("key", steamKey)

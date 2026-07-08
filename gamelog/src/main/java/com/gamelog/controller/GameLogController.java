@@ -1,17 +1,13 @@
 package com.gamelog.controller;
 
-import com.gamelog.dto.GameLogDTO;
-import com.gamelog.dto.GameLogForm;
 import com.gamelog.dto.GameStatusDTO;
 import com.gamelog.dto.GameStatusForm;
 import com.gamelog.entity.GameStatus;
-import com.gamelog.entity.Rating;
 import com.gamelog.entity.User;
 import com.gamelog.exception.GenericNotFoundException;
 import com.gamelog.repository.GameStatusRepository;
 import com.gamelog.repository.RatingRepository;
 import com.gamelog.repository.UserRepository;
-import org.apache.coyote.Response;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.lang.NonNull;
@@ -20,7 +16,6 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.util.UriComponentsBuilder;
 
 import java.net.URI;
-import java.util.Date;
 import java.util.Optional;
 
 @RestController

@@ -60,7 +60,7 @@ public class GameController {
     @GetMapping("/{gameId}/ratings")
     public RatingAverageAndCount getGameRating(@PathVariable @NonNull Long gameId){
         Double ratingAverage = ratingRepository.calculateAverageRating(gameId, GameStatusTypes.BACKLOG);
-        Long ratingCount = ratingRepository.countByGameIdAndGameStatus_GameStatusNot(gameId, GameStatusTypes.BACKLOG);
+        Long ratingCount = ratingRepository.countByGameIdAndGameStatus_GameStatusNotAndRatingNot(gameId, GameStatusTypes.BACKLOG, 0.0);
 
         return new RatingAverageAndCount(ratingAverage, ratingCount);
     }

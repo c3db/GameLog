@@ -4,9 +4,8 @@ import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 
 @SpringBootApplication
-public class GameLoggingAppApplication {
+public class GameLoggingApplication {
     public static void main(String[] args) {
-		SpringApplication.run(GameLoggingAppApplication.class, args);
+		SpringApplication.run(GameLoggingApplication.class, args);
 	}
-
 }

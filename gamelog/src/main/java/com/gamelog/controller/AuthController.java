@@ -36,6 +36,9 @@ public class AuthController {
 
   @PostMapping("/register")
   public ResponseEntity<String> register(@RequestBody LoginRegisterData registerData) {
+    if(registerData.getUsername().isBlank() || registerData.getPassword().isBlank()){
+      throw new RuntimeException("Invalid input.");
+    }
     if (userRepository.findByUsername(registerData.getUsername()).isPresent()) {
       throw new UsernameAlreadyExists();
     }
