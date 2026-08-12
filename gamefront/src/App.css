@@ -1,0 +1,23 @@
+.App {
+  text-align: center;
+}
+
+.App-header {
+  height: 100%;
+  font-size: calc(10px + 2vmin);
+  color: white;
+}
+
+.link {
+  font-size: calc(2px + 2vmin);
+  color: #61dafb;
+}
+
+html, body, #root{
+  margin: 0;
+  width: 100%;
+}
+
+body{
+  background-color: #283044;
+}
